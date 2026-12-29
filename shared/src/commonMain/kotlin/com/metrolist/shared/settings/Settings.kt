@@ -514,6 +514,7 @@ class Settings(
     var spatialCrossfeedPercent by preference(0)
     var spatialMonoAudioEnabled by preference(false)
     var spatialStereoBalancePercent by preference(0)
+    var skipDislikedSongs by preference(false)
     var metroRoomThemePreset by preference("default")
     var ambientPlayerGlowEnabled by preference(true)
 

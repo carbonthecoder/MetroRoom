@@ -374,20 +374,32 @@ private fun DesktopWindowScope.AppContent(
         SideEffect { checkDarkMode(isDarkCaption) }
         var onboardingComplete by remember { mutableStateOf(Settings.shared.desktopOnboardingComplete) }
         if (!onboardingComplete) {
-            DesktopOnboarding { sendCrashReports, openLogin ->
-                if (isCrashReportingAvailable()) {
-                    if (Settings.shared.desktopPendingOnboardingSentryConsent.isNotBlank()) {
-                        Settings.shared.desktopPendingOnboardingSentryConsent = sendCrashReports.toString()
+            Box(Modifier.fillMaxSize()) {
+                DesktopOnboarding { sendCrashReports, entry ->
+                    if (isCrashReportingAvailable()) {
+                        if (Settings.shared.desktopPendingOnboardingSentryConsent.isNotBlank()) {
+                            Settings.shared.desktopPendingOnboardingSentryConsent = sendCrashReports.toString()
+                        }
+                        Settings.shared.sentryEnabled = sendCrashReports
                     }
-                    Settings.shared.sentryEnabled = sendCrashReports
+                    Settings.shared.desktopOnboardingComplete = true
+                    applicationScope.launch(Dispatchers.IO) { SentryManager.initialize() }
+                    when (entry) {
+                        com.metrolist.desktop.ui.screens.DesktopOnboardingEntry.YOUTUBE_LOGIN -> {
+                            UiState.showSignIn = true
+                            UiState.showSwitchChannel = false
+                        }
+                        com.metrolist.desktop.ui.screens.DesktopOnboardingEntry.SPOTIFY_IMPORT -> {
+                            UiState.showSpotifyImport = true
+                        }
+                        com.metrolist.desktop.ui.screens.DesktopOnboardingEntry.APPLE_MUSIC_IMPORT -> {
+                            UiState.showAppleMusicImport = true
+                        }
+                        com.metrolist.desktop.ui.screens.DesktopOnboardingEntry.GUEST -> Unit
+                    }
+                    onboardingComplete = true
                 }
-                Settings.shared.desktopOnboardingComplete = true
-                applicationScope.launch(Dispatchers.IO) { SentryManager.initialize() }
-                if (openLogin) {
-                    UiState.showSignIn = true
-                    UiState.showSwitchChannel = false
-                }
-                onboardingComplete = true
+                com.metrolist.shared.ui.onboarding.AuxBootSplash()
             }
             return@MetrolistTheme
         }
@@ -477,6 +489,24 @@ private fun DesktopWindowScope.AppContent(
                     onSaved = {
                         UiState.showTokenLogin = false
                         UiState.appRefreshKey++
+                    },
+                )
+            }
+            if (UiState.showSpotifyImport) {
+                com.metrolist.desktop.spotifyimport.DesktopSpotifyImportFlow(
+                    database = GlobalContext.get().get<MusicDatabase>(),
+                    onDismissRequest = { UiState.showSpotifyImport = false },
+                    onStatus = { message ->
+                        applicationScope.launch { AppState.snackbarHostState.showSnackbar(message) }
+                    },
+                )
+            }
+            if (UiState.showAppleMusicImport) {
+                com.metrolist.desktop.spotifyimport.DesktopAppleMusicImportFlow(
+                    database = GlobalContext.get().get<MusicDatabase>(),
+                    onDismissRequest = { UiState.showAppleMusicImport = false },
+                    onStatus = { message ->
+                        applicationScope.launch { AppState.snackbarHostState.showSnackbar(message) }
                     },
                 )
             }

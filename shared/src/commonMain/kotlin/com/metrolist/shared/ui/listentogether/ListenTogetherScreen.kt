@@ -1792,6 +1792,42 @@ private fun ListenTogetherRoomScreen(
                     item {
                         NowPlayingCard(track = track, positionMs = roomState.position)
                     }
+                    if (chatState.chatSupported) {
+                        item {
+                            val roomDerived =
+                                remember(chatState.messages, track.id, users.size) {
+                                    com.metrolist.shared.listentogether.chat.RoomPowerUps
+                                        .derive(chatState.messages, track.id, users.size)
+                                }
+                            AuxRoomVotingCard(
+                                trackId = track.id,
+                                currentUserId = currentUserId.orEmpty(),
+                                derived = roomDerived,
+                                inputBlocked = !chatState.chatEnabled && !isHost,
+                                onToggleSkipVote = { voted ->
+                                    val marker =
+                                        if (voted) {
+                                            com.metrolist.shared.listentogether.chat.RoomPowerUps.unvoteSkipMarker(track.id)
+                                        } else {
+                                            com.metrolist.shared.listentogether.chat.RoomPowerUps.voteSkipMarker(track.id)
+                                        }
+                                    manager.chat.sendText(marker)
+                                },
+                                onSetApprovalVote = { choice ->
+                                    val marker =
+                                        when (choice) {
+                                            com.metrolist.shared.listentogether.chat.RoomPowerUps.ApprovalChoice.APPROVE ->
+                                                com.metrolist.shared.listentogether.chat.RoomPowerUps.approveMarker(track.id)
+                                            com.metrolist.shared.listentogether.chat.RoomPowerUps.ApprovalChoice.DENY ->
+                                                com.metrolist.shared.listentogether.chat.RoomPowerUps.denyMarker(track.id)
+                                            com.metrolist.shared.listentogether.chat.RoomPowerUps.ApprovalChoice.NONE ->
+                                                com.metrolist.shared.listentogether.chat.RoomPowerUps.clearApprovalVoteMarker(track.id)
+                                        }
+                                    manager.chat.sendText(marker)
+                                },
+                            )
+                        }
+                    }
                 }
                 item {
                     LeaveRoomButton(

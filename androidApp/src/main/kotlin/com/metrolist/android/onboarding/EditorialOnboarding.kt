@@ -67,6 +67,9 @@ internal fun OnboardingContent(
     preferences: @Composable (OnboardingPage) -> Unit,
     accounts: List<OnboardingAccount>,
     onLogin: () -> Unit,
+    onImportSpotify: () -> Unit,
+    onImportAppleMusic: () -> Unit,
+    onContinueAsGuest: () -> Unit,
     onRestore: () -> Unit,
     previousContent: OnboardingPageContent? = null,
 ) {
@@ -88,21 +91,15 @@ internal fun OnboardingContent(
                 Modifier
             },
         welcomeContent = { modifier ->
-            val iconRes =
-                if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
-                    R.drawable.app_icon_zenith_white_foreground
-                } else {
-                    R.drawable.app_icon_zenith_black_foreground
-                }
             Image(
-                painter = painterResource(iconRes),
+                painter = painterResource(R.drawable.ic_aux_launcher_fg),
                 contentDescription = null,
                 modifier = modifier,
             )
         },
         featureContent = { page ->
             if (page == OnboardingPage.LANGUAGE_LYRICS || page == OnboardingPage.PLAYBACK) preferences(page)
-            EditorialFeature(page, accounts, onLogin, onRestore)
+            EditorialFeature(page, accounts, onLogin, onImportSpotify, onImportAppleMusic, onContinueAsGuest, onRestore)
             if (content.isWorking) {
                 ContainedLoadingIndicator(Modifier.padding(top = 28.dp).size(48.dp))
             }
@@ -115,6 +112,9 @@ private fun EditorialFeature(
     page: OnboardingPage,
     accounts: List<OnboardingAccount>,
     onLogin: () -> Unit,
+    onImportSpotify: () -> Unit,
+    onImportAppleMusic: () -> Unit,
+    onContinueAsGuest: () -> Unit,
     onRestore: () -> Unit,
 ) {
     when (page) {
@@ -124,8 +124,18 @@ private fun EditorialFeature(
             MigratedAccountsCard(accounts, migrated = page == OnboardingPage.MIGRATION_COMPLETE)
         }
 
+        OnboardingPage.LOOK_AND_VIBE -> {
+            com.metrolist.shared.ui.onboarding.AuxLookAndVibePanel()
+        }
+
         OnboardingPage.FINISH -> {
-            FinishActions(onLogin, onRestore)
+            com.metrolist.shared.ui.onboarding.AuxEntryAuthOptions(
+                onSignInYouTube = onLogin,
+                onImportSpotify = onImportSpotify,
+                onImportAppleMusic = onImportAppleMusic,
+                onContinueAsGuest = onContinueAsGuest,
+                onRestoreBackup = onRestore,
+            )
         }
 
         OnboardingPage.LANGUAGE_LYRICS,

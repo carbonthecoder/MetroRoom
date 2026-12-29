@@ -4,6 +4,7 @@ package com.metrolist.desktop.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,9 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -22,9 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -39,54 +42,37 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.appLanguageChoices
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.app_name
+import com.metrolist.shared.generated.resources.aux_icon
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.continue_action
-import com.metrolist.shared.generated.resources.finish
-import com.metrolist.shared.generated.resources.log_in
-import com.metrolist.shared.generated.resources.logo
-import com.metrolist.shared.generated.resources.no
 import com.metrolist.shared.generated.resources.onboarding_backup_picker_error
 import com.metrolist.shared.generated.resources.onboarding_backup_picker_title
 import com.metrolist.shared.generated.resources.onboarding_backup_restore_failed
-import com.metrolist.shared.generated.resources.onboarding_begin_setup
-import com.metrolist.shared.generated.resources.onboarding_crash_reports_description
-import com.metrolist.shared.generated.resources.onboarding_crash_reports_title
-import com.metrolist.shared.generated.resources.onboarding_finish_description
-import com.metrolist.shared.generated.resources.onboarding_finish_title
-import com.metrolist.shared.generated.resources.onboarding_language_lyrics_description
-import com.metrolist.shared.generated.resources.onboarding_playback_description
-import com.metrolist.shared.generated.resources.onboarding_sentry_diagnostics
-import com.metrolist.shared.generated.resources.onboarding_sentry_opt_in
-import com.metrolist.shared.generated.resources.onboarding_sentry_private
-import com.metrolist.shared.generated.resources.onboarding_settings_hint
 import com.metrolist.shared.generated.resources.onboarding_step_of
-import com.metrolist.shared.generated.resources.onboarding_welcome_privacy_description
-import com.metrolist.shared.generated.resources.privacy_policy
-import com.metrolist.shared.generated.resources.restore_from_backup
-import com.metrolist.shared.generated.resources.settings_localization
-import com.metrolist.shared.generated.resources.settings_playback
-import com.metrolist.shared.generated.resources.side_menu_welcome
-import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.onboarding.AuxEntryAuthOptions
+import com.metrolist.shared.ui.onboarding.AuxLookAndVibePanel
 import com.metrolist.shared.ui.onboarding.OnboardingPage
 import com.metrolist.shared.ui.onboarding.OnboardingPageContent
 import com.metrolist.shared.ui.onboarding.OnboardingPreferences
@@ -105,15 +91,24 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+enum class DesktopOnboardingEntry {
+    GUEST,
+    YOUTUBE_LOGIN,
+    SPOTIFY_IMPORT,
+    APPLE_MUSIC_IMPORT,
+}
+
 @Composable
-fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean) -> Unit) {
+fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, entry: DesktopOnboardingEntry) -> Unit) {
     val pages =
         remember {
             buildList {
                 add(OnboardingPage.WELCOME)
-                if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
-                add(OnboardingPage.LANGUAGE_LYRICS)
+                add(OnboardingPage.NOTIFICATIONS)
+                add(OnboardingPage.LOOK_AND_VIBE)
                 add(OnboardingPage.PLAYBACK)
+                add(OnboardingPage.LANGUAGE_LYRICS)
+                if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.FINISH)
             }
         }
@@ -131,7 +126,7 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
         if (pageIndex < pages.lastIndex) {
             pageIndex++
         } else {
-            onComplete(sendCrashReports, false)
+            onComplete(sendCrashReports, DesktopOnboardingEntry.GUEST)
         }
     }
 
@@ -175,68 +170,80 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
             page = page,
             title =
                 when (page) {
-                    OnboardingPage.WELCOME -> stringResource(Res.string.side_menu_welcome)
-                    OnboardingPage.CRASH_REPORTS -> stringResource(Res.string.onboarding_crash_reports_title)
-                    OnboardingPage.LANGUAGE_LYRICS -> stringResource(Res.string.settings_localization)
-                    OnboardingPage.PLAYBACK -> stringResource(Res.string.settings_playback)
-                    OnboardingPage.FINISH -> stringResource(Res.string.onboarding_finish_title)
+                    OnboardingPage.WELCOME -> "Okay, let's plug in."
+                    OnboardingPage.NOTIFICATIONS -> "Desktop pings & updates"
+                    OnboardingPage.LOOK_AND_VIBE -> "Pick your vibe"
+                    OnboardingPage.PLAYBACK -> "How should it sound?"
+                    OnboardingPage.LANGUAGE_LYRICS -> "Words & regions"
+                    OnboardingPage.CRASH_REPORTS -> "Send crash dumps?"
+                    OnboardingPage.FINISH -> "Pick your doorway"
                     else -> error("Unsupported desktop onboarding page")
                 },
             description =
                 when (page) {
-                    OnboardingPage.WELCOME -> {
-                        stringResource(Res.string.onboarding_welcome_privacy_description)
-                    }
-
-                    OnboardingPage.CRASH_REPORTS -> {
-                        stringResource(Res.string.onboarding_crash_reports_description)
-                    }
-
-                    OnboardingPage.LANGUAGE_LYRICS -> {
-                        stringResource(Res.string.onboarding_language_lyrics_description)
-                    }
-
-                    OnboardingPage.PLAYBACK -> {
-                        stringResource(Res.string.onboarding_playback_description)
-                    }
-
-                    OnboardingPage.FINISH -> {
-                        stringResource(Res.string.onboarding_finish_description)
-                    }
+                    OnboardingPage.WELCOME -> "A music player that doesn't hold your queue hostage or charge you rent. YouTube streams, local files, live rooms with the squad — zero fluff."
+                    OnboardingPage.NOTIFICATIONS -> "Let Aux nudge you when tracks change, downloads wrap up, or a fresh build lands on GitHub."
+                    OnboardingPage.LOOK_AND_VIBE -> "Simple Music UI keeps it clean. Flip accent themes whenever you get bored, no judgment."
+                    OnboardingPage.PLAYBACK -> "Dial in a few quick playback habits before the first track hits."
+                    OnboardingPage.LANGUAGE_LYRICS -> "Language, lyrics translation, and romanization."
+                    OnboardingPage.CRASH_REPORTS -> "Strictly opt-in. Just stack traces so bugs die faster — never your listening history."
+                    OnboardingPage.FINISH -> "Sign in, bring your playlists over, or just jump straight in as a guest."
+                    else -> ""
                 },
             icon =
                 when (page) {
                     OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
-                    OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
-                    OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
+                    OnboardingPage.NOTIFICATIONS -> MetrolistIcons.Outlined.NotificationsNone
+                    OnboardingPage.LOOK_AND_VIBE -> MetrolistIcons.Outlined.Palette
                     OnboardingPage.PLAYBACK -> MetrolistIcons.Outlined.PlayArrow
+                    OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
+                    OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
                     OnboardingPage.FINISH -> MetrolistIcons.Filled.Check
+                    else -> MetrolistIcons.Outlined.MusicNote
                 },
             step = index + 1,
             stepCount = pages.size,
             primaryLabel =
                 when (page) {
-                    OnboardingPage.WELCOME -> stringResource(Res.string.onboarding_begin_setup)
-                    OnboardingPage.CRASH_REPORTS -> stringResource(Res.string.yes)
-                    OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> stringResource(Res.string.continue_action)
-                    OnboardingPage.FINISH -> stringResource(Res.string.finish)
+                    OnboardingPage.WELCOME -> "Let's go"
+                    OnboardingPage.NOTIFICATIONS -> "Enable notifications"
+                    OnboardingPage.CRASH_REPORTS -> "Sure, send them"
+                    else -> stringResource(Res.string.continue_action)
                 },
-            secondaryLabel = if (page == OnboardingPage.CRASH_REPORTS) stringResource(Res.string.no) else null,
+            secondaryLabel =
+                when (page) {
+                    OnboardingPage.NOTIFICATIONS -> "Skip"
+                    OnboardingPage.CRASH_REPORTS -> "Nope"
+                    else -> null
+                },
             isWorking = isWorking,
             error = error.takeIf { index == pageIndex },
             backLabel = stringResource(Res.string.back),
             onPrimary = {
-                if (page == OnboardingPage.CRASH_REPORTS) sendCrashReports = true
+                when (page) {
+                    OnboardingPage.NOTIFICATIONS -> Settings.shared.updateNotifications = true
+                    OnboardingPage.CRASH_REPORTS -> sendCrashReports = true
+                    else -> Unit
+                }
                 nextPage()
             },
             onSecondary =
-                if (page == OnboardingPage.CRASH_REPORTS) {
-                    {
-                        sendCrashReports = false
-                        nextPage()
+                when (page) {
+                    OnboardingPage.NOTIFICATIONS -> {
+                        {
+                            Settings.shared.updateNotifications = false
+                            nextPage()
+                        }
                     }
-                } else {
-                    null
+
+                    OnboardingPage.CRASH_REPORTS -> {
+                        {
+                            sendCrashReports = false
+                            nextPage()
+                        }
+                    }
+
+                    else -> null
                 },
             onBack =
                 if (index > 0) {
@@ -253,28 +260,39 @@ fun DesktopOnboarding(onComplete: (sendCrashReports: Boolean, openLogin: Boolean
     val previousContent = if (pageIndex > 0) pageContent(pageIndex - 1) else null
 
     DesktopOnboardingCard(content, previousContent) { targetPage ->
-        if (targetPage == OnboardingPage.LANGUAGE_LYRICS || targetPage == OnboardingPage.PLAYBACK) {
-            OnboardingPreferences(
-                page = targetPage,
-                host =
-                    SharedSettingsHost(
-                        platform = SettingsPlatform.DESKTOP,
-                        onClose = {},
-                        availablePages = setOf(SettingsPageId.LYRICS_AI_TRANSLATION, SettingsPageId.LYRICS_ROMANIZATION),
-                        hostChoices = mapOf(SettingsHostChoice.APP_LANGUAGE to languages),
-                        onHostChoiceSelected = { _, selected ->
-                            Settings.shared.appLanguage = selected
-                            DesktopLocaleManager.apply(selected)
-                        },
-                    ),
-            )
-        }
-        if (targetPage == OnboardingPage.FINISH) {
-            FinishActions(
-                onLogin = { onComplete(sendCrashReports, true) },
-                onRestore = ::restoreBackup,
-                enabled = !isWorking,
-            )
+        when (targetPage) {
+            OnboardingPage.NOTIFICATIONS -> DesktopNotificationDetails()
+            OnboardingPage.LOOK_AND_VIBE -> AuxLookAndVibePanel()
+            OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
+                OnboardingPreferences(
+                    page = targetPage,
+                    host =
+                        SharedSettingsHost(
+                            platform = SettingsPlatform.DESKTOP,
+                            onClose = {},
+                            availablePages = setOf(SettingsPageId.LYRICS_AI_TRANSLATION, SettingsPageId.LYRICS_ROMANIZATION),
+                            hostChoices = mapOf(SettingsHostChoice.APP_LANGUAGE to languages),
+                            onHostChoiceSelected = { _, selected ->
+                                Settings.shared.appLanguage = selected
+                                DesktopLocaleManager.apply(selected)
+                            },
+                        ),
+                )
+            }
+
+            OnboardingPage.CRASH_REPORTS -> SentryDetails()
+            OnboardingPage.FINISH -> {
+                AuxEntryAuthOptions(
+                    onSignInYouTube = { onComplete(sendCrashReports, DesktopOnboardingEntry.YOUTUBE_LOGIN) },
+                    onImportSpotify = { onComplete(sendCrashReports, DesktopOnboardingEntry.SPOTIFY_IMPORT) },
+                    onImportAppleMusic = { onComplete(sendCrashReports, DesktopOnboardingEntry.APPLE_MUSIC_IMPORT) },
+                    onContinueAsGuest = { onComplete(sendCrashReports, DesktopOnboardingEntry.GUEST) },
+                    onRestoreBackup = ::restoreBackup,
+                    enabled = !isWorking,
+                )
+            }
+
+            else -> Unit
         }
         if (isWorking) {
             Row(
@@ -305,54 +323,159 @@ private fun DesktopOnboardingPage(
 ) {
     val colors = MaterialTheme.colorScheme
     val stepDescription = stringResource(Res.string.onboarding_step_of, content.step, content.stepCount)
+    val progress = (content.step.toFloat() / content.stepCount.coerceAtLeast(1)).coerceIn(0f, 1f)
+    val isWelcome = content.page == OnboardingPage.WELCOME
+
     Box(
-        Modifier.fillMaxSize().background(colors.surfaceContainer).padding(32.dp),
+        Modifier.fillMaxSize().background(colors.background).padding(32.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
             modifier =
-                Modifier.widthIn(max = 720.dp).heightIn(max = 600.dp).fillMaxWidth().fillMaxHeight().semantics {
-                    paneTitle = content.title
-                    stateDescription = stepDescription
-                },
-            shape = RoundedCornerShape(12.dp),
-            color = colors.surface,
+                Modifier
+                    .widthIn(max = 780.dp)
+                    .heightIn(max = 650.dp)
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(20.dp))
+                    .semantics {
+                        paneTitle = content.title
+                        stateDescription = stepDescription
+                    },
+            shape = RoundedCornerShape(20.dp),
+            color = colors.surfaceContainerLow,
         ) {
             Column {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 20.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Image(
-                        painter = painterResource(Res.drawable.logo),
+                        painter = painterResource(Res.drawable.aux_icon),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(colors.onSurface),
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)),
                     )
-                    Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = "aux",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        letterSpacing = 1.sp,
+                    )
                     Spacer(Modifier.weight(1f))
-                    StepIndicator(step = content.step, stepCount = content.stepCount)
+                    Text(
+                        text = "${content.step}/${content.stepCount}",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                        color = colors.onSurfaceVariant,
+                    )
                 }
-                HorizontalDivider(color = colors.outlineVariant)
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(2.5.dp),
+                    color = colors.primary,
+                    trackColor = colors.outlineVariant.copy(alpha = 0.5f),
+                )
                 Box(Modifier.weight(1f)) {
-                    val page = content
-                    Column(Modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(32.dp)) {
-                        Icon(page.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(28.dp))
-                        Text(
-                            page.title,
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.padding(top = 16.dp).semantics { heading() },
-                        )
-                        Text(
-                            page.description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                        if (page.page == OnboardingPage.CRASH_REPORTS) SentryDetails()
-                        featureContent(page.page)
-                        page.error?.let {
+                    Column(Modifier.fillMaxWidth().verticalScrollWithDrag(rememberScrollState()).padding(horizontal = 36.dp, vertical = 30.dp)) {
+                        if (isWelcome) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(28.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(116.dp)
+                                            .clip(RoundedCornerShape(28.dp))
+                                            .background(
+                                                Brush.linearGradient(
+                                                    listOf(colors.primary.copy(alpha = 0.18f), colors.secondary.copy(alpha = 0.14f)),
+                                                ),
+                                            ).border(1.dp, colors.primary.copy(alpha = 0.3f), RoundedCornerShape(28.dp)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Image(
+                                        painter = painterResource(Res.drawable.aux_icon),
+                                        contentDescription = "Aux",
+                                        modifier = Modifier.size(88.dp).clip(RoundedCornerShape(22.dp)),
+                                    )
+                                }
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Surface(shape = RoundedCornerShape(6.dp), color = colors.surfaceContainerHigh) {
+                                        Text(
+                                            text = "// desktop build",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 11.sp,
+                                            color = colors.primary,
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+                                        )
+                                    }
+                                    Text(
+                                        content.title,
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = (-0.6).sp,
+                                        modifier = Modifier.semantics { heading() },
+                                    )
+                                    Text(
+                                        content.description,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = colors.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(26.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("no ads", "live rooms + voting", "8D / crossfeed / EQ", "spotify + apple import").forEach { tag ->
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = colors.surfaceContainer,
+                                        modifier = Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(50)),
+                                    ) {
+                                        Text(
+                                            tag,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 11.sp,
+                                            color = colors.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = colors.primaryContainer.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(content.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+                                    }
+                                }
+                                Column {
+                                    Text(
+                                        content.title,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.semantics { heading() },
+                                    )
+                                    Text(
+                                        content.description,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        featureContent(content.page)
+                        content.error?.let {
                             Text(
                                 it,
                                 color = colors.error,
@@ -363,17 +486,17 @@ private fun DesktopOnboardingPage(
                 }
                 HorizontalDivider(color = colors.outlineVariant)
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (content.page == OnboardingPage.WELCOME || content.page == OnboardingPage.CRASH_REPORTS) {
+                    if (isWelcome || content.page == OnboardingPage.CRASH_REPORTS) {
                         val uriHandler = LocalUriHandler.current
                         TextButton(
                             onClick = { val _ = runCatching { uriHandler.openUri("https://github.com/carbonthecoder/MetroRoom#readme") } },
                             shapes = ButtonDefaults.shapes(),
                         ) {
-                            Text(stringResource(Res.string.privacy_policy))
+                            Text("source & privacy", fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                         }
                     }
                     Spacer(Modifier.weight(1f))
@@ -391,11 +514,19 @@ private fun DesktopOnboardingPage(
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(secondary) }
                     }
-                    Button(
-                        onClick = content.onPrimary,
-                        enabled = !content.isWorking,
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(content.primaryLabel) }
+                    if (content.page != OnboardingPage.FINISH) {
+                        Button(
+                            onClick = content.onPrimary,
+                            enabled = !content.isWorking,
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(content.primaryLabel, fontWeight = FontWeight.SemiBold)
+                            if (isWelcome) {
+                                Spacer(Modifier.width(6.dp))
+                                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -403,20 +534,26 @@ private fun DesktopOnboardingPage(
 }
 
 @Composable
-private fun StepIndicator(
-    step: Int,
-    stepCount: Int,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.clearAndSetSemantics {}) {
-        repeat(stepCount) { index ->
-            Box(
-                Modifier
-                    .size(width = if (index + 1 == step) 20.dp else 8.dp, height = 8.dp)
-                    .background(
-                        if (index + 1 <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                        CircleShape,
-                    ),
-            )
+private fun DesktopNotificationDetails() {
+    val details =
+        listOf(
+            MetrolistIcons.Outlined.PlayArrow to "Now-playing & track change notifications",
+            MetrolistIcons.Outlined.Download to "Offline download status",
+            MetrolistIcons.Outlined.Group to "Live Rooms invites & chat pings",
+            MetrolistIcons.Outlined.Refresh to "Release banner when a new Aux build drops",
+        )
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+        details.forEachIndexed { index, (icon, label) ->
+            GroupedListItem(index = index, count = details.size) {
+                Row(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }
@@ -425,58 +562,22 @@ private fun StepIndicator(
 private fun SentryDetails() {
     val details =
         listOf(
-            MetrolistIcons.Outlined.Tune to stringResource(Res.string.onboarding_sentry_opt_in),
-            MetrolistIcons.Outlined.Info to stringResource(Res.string.onboarding_sentry_diagnostics),
-            MetrolistIcons.Rounded.Lock to stringResource(Res.string.onboarding_sentry_private),
+            MetrolistIcons.Outlined.Tune to "Opt-in only. Flip it off anytime.",
+            MetrolistIcons.Outlined.Info to "Stack traces so crashes actually get fixed.",
+            MetrolistIcons.Rounded.Lock to "No listening history, no accounts, no ads.",
         )
-    Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         details.forEachIndexed { index, (icon, label) ->
             GroupedListItem(index = index, count = details.size) {
                 Row(
-                    Modifier.fillMaxWidth().padding(16.dp),
+                    Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun FinishActions(
-    onLogin: () -> Unit,
-    onRestore: () -> Unit,
-    enabled: Boolean,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        FilledTonalButton(
-            onClick = onLogin,
-            enabled = enabled,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Icon(MetrolistIcons.AutoMirrored.Filled.Login, contentDescription = null)
-            Text(stringResource(Res.string.log_in), modifier = Modifier.padding(start = 10.dp))
-        }
-        OutlinedButton(
-            onClick = onRestore,
-            enabled = enabled,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Icon(MetrolistIcons.Outlined.SettingsBackupRestore, contentDescription = null)
-            Text(stringResource(Res.string.restore_from_backup), modifier = Modifier.padding(start = 10.dp))
-        }
-        Text(
-            stringResource(Res.string.onboarding_settings_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
-        )
     }
 }

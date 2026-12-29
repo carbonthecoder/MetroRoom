@@ -169,6 +169,31 @@ fun SleepTimerDialog(
                 ) {
                     if (displayedState.isActive) {
                         ActiveTimerSummary(displayedState, state.isFadeOutAvailable)
+                        if (!displayedState.stopAfterCurrentSong && !displayedState.stopAtEndOfPlaylist) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val nextMs = (displayedState.remainingMs ?: 0L) - 5L * MILLIS_PER_MINUTE
+                                        if (nextMs > 0L) {
+                                            onStart(nextMs, displayedState.fadeOut, displayedState.finishCurrentSong)
+                                        } else {
+                                            onCancelTimer()
+                                        }
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text("-5 min") }
+                                OutlinedButton(
+                                    onClick = {
+                                        val nextMs = (displayedState.remainingMs ?: 0L) + 5L * MILLIS_PER_MINUTE
+                                        onStart(nextMs, displayedState.fadeOut, displayedState.finishCurrentSong)
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text("+5 min") }
+                            }
+                        }
                     } else {
                         val wheelAlpha by animateFloatAsState(
                             if (quickStop == null) 1f else 0.38f,
@@ -186,6 +211,30 @@ fun SleepTimerDialog(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             DurationField(minutes, stringResource(Res.string.sleep_timer_minute), Modifier.weight(1f))
+                        }
+                        Row(
+                            modifier = Modifier.graphicsLayer { alpha = wheelAlpha },
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    quickStopIndex = -1
+                                    val nextTotal = (wheelMinutes - 5).coerceAtLeast(1)
+                                    scope.launch { hours.animateScrollToOption(nextTotal / 60) }
+                                    scope.launch { minutes.animateScrollToOption(nextTotal % 60) }
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) { Text("-5 min") }
+                            OutlinedButton(
+                                onClick = {
+                                    quickStopIndex = -1
+                                    val nextTotal = (wheelMinutes + 5).coerceAtMost(23 * 60 + 55)
+                                    scope.launch { hours.animateScrollToOption(nextTotal / 60) }
+                                    scope.launch { minutes.animateScrollToOption(nextTotal % 60) }
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) { Text("+5 min") }
                         }
                         if (allowEndOfSong) {
                             Row(

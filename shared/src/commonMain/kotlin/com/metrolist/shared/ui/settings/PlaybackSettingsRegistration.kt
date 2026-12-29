@@ -82,9 +82,17 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             custom(
                 id = "auxSpatialAudioFx",
                 title = "Spatial & Bass FX",
-                description = "Mood presets (Slowed + Reverb, Nightcore), Bass Boost, Reverb & 8D Audio",
+                description = "Mood presets (Slowed + Reverb, Nightcore, Lo-Fi Chill), Bass Boost, Reverb, Crossfeed, Balance, Mono & 8D",
             ) {
                 SpatialAudioSection()
+            }
+            switch(
+                id = "skipDislikedSongs",
+                title = "Skip disliked tracks automatically",
+                description = "Jump straight past songs you hit thumbs-down on",
+                checked = settings.skipDislikedSongs,
+            ) {
+                settings.skipDislikedSongs = it
             }
         }
         group("cast", stringResource(Res.string.settings_cast_title)) {

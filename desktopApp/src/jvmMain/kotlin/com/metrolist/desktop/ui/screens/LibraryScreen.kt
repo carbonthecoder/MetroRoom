@@ -6,15 +6,25 @@
 
 package com.metrolist.desktop.ui.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
+import com.metrolist.desktop.state.app.DesktopNavigation
+import com.metrolist.shared.ui.navigation.Screen
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -225,6 +235,25 @@ fun LibraryScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
+            AuxLibraryCategoryStrip(
+                selectedFilter = selectedFilter,
+                colorScheme = colorScheme,
+                onSelectFilter = { next ->
+                    selectedFilter = next
+                    Settings.shared.libraryFilter =
+                        when (next) {
+                            null -> LibraryFilterType.ALL
+                            LibraryFilter.TRACKS -> LibraryFilterType.TRACKS
+                            LibraryFilter.PLAYLISTS -> LibraryFilterType.PLAYLISTS
+                            LibraryFilter.ARTISTS -> LibraryFilterType.ARTISTS
+                            LibraryFilter.ALBUMS -> LibraryFilterType.ALBUMS
+                            LibraryFilter.PODCASTS -> LibraryFilterType.PODCASTS
+                            LibraryFilter.DOWNLOADED -> LibraryFilterType.DOWNLOADED
+                            LibraryFilter.LIKED -> LibraryFilterType.LIKED
+                        }
+                },
+                onOpenHistory = { DesktopNavigation.navigate(Screen.History) },
+            )
             LibraryContent(
                 presentation = LibraryContentState.presentation,
                 text = libraryContentText(),
@@ -636,4 +665,118 @@ internal fun PlaylistNameDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
     )
+}
+
+@Composable
+private fun AuxLibraryCategoryStrip(
+    selectedFilter: LibraryFilter?,
+    colorScheme: ColorScheme,
+    onSelectFilter: (LibraryFilter?) -> Unit,
+    onOpenHistory: () -> Unit,
+) {
+    val collections =
+        listOf(
+            Triple("All", null, MetrolistIcons.Outlined.LibraryMusic),
+            Triple("Playlists", LibraryFilter.PLAYLISTS, MetrolistIcons.AutoMirrored.Outlined.QueueMusic),
+            Triple("Liked Songs", LibraryFilter.LIKED, MetrolistIcons.Filled.Favorite),
+            Triple("Downloads", LibraryFilter.DOWNLOADED, MetrolistIcons.Outlined.Download),
+        )
+    val browseMore =
+        listOf(
+            Triple("Albums", LibraryFilter.ALBUMS, MetrolistIcons.Outlined.Album),
+            Triple("Artists", LibraryFilter.ARTISTS, MetrolistIcons.Outlined.Person),
+            Triple("Podcasts", LibraryFilter.PODCASTS, MetrolistIcons.Outlined.Podcasts),
+        )
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "COLLECTIONS",
+            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.labelSmall,
+            color = colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = 2.dp),
+        )
+        collections.forEach { (label, filter, icon) ->
+            AuxLibraryPill(
+                label = label,
+                icon = icon,
+                selected = selectedFilter == filter,
+                colorScheme = colorScheme,
+                onClick = { onSelectFilter(filter) },
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "BROWSE",
+            fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.labelSmall,
+            color = colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = 2.dp),
+        )
+        browseMore.forEach { (label, filter, icon) ->
+            AuxLibraryPill(
+                label = label,
+                icon = icon,
+                selected = selectedFilter == filter,
+                colorScheme = colorScheme,
+                onClick = { onSelectFilter(filter) },
+            )
+        }
+        AuxLibraryPill(
+            label = "History",
+            icon = MetrolistIcons.Outlined.MusicHistory,
+            selected = false,
+            colorScheme = colorScheme,
+            onClick = onOpenHistory,
+        )
+    }
+}
+
+@Composable
+private fun AuxLibraryPill(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    colorScheme: ColorScheme,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (selected) colorScheme.primaryContainer else colorScheme.surfaceContainerHigh,
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .border(
+                    width = 1.dp,
+                    color = if (selected) colorScheme.primary.copy(alpha = 0.6f) else colorScheme.outlineVariant,
+                    shape = RoundedCornerShape(50),
+                ).clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) colorScheme.primary else colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(15.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
+    }
 }

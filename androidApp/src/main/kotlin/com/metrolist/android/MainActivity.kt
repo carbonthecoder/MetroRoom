@@ -370,6 +370,16 @@ class MainActivity : ComponentActivity() {
                                             when (destination) {
                                                 OnboardingDestination.HOME -> incomingIntentState.value
                                                 OnboardingDestination.LOGIN -> Intent(ACTION_LOGIN)
+                                                OnboardingDestination.IMPORT_SPOTIFY ->
+                                                    Intent(ACTION_PLAYLIST_IMPORT).putExtra(
+                                                        EXTRA_IMPORT_RESULT_MESSAGE,
+                                                        "Pick Spotify to import your playlists",
+                                                    )
+                                                OnboardingDestination.IMPORT_APPLE_MUSIC ->
+                                                    Intent(ACTION_PLAYLIST_IMPORT).putExtra(
+                                                        EXTRA_IMPORT_RESULT_MESSAGE,
+                                                        "Pick Apple Music to import your playlists",
+                                                    )
                                                 OnboardingDestination.BACKUP_RESTORE -> Intent(ACTION_BACKUP_RESTORE)
                                             }
                                         prepareIncomingPlayback()
@@ -379,6 +389,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                    com.metrolist.shared.ui.onboarding.AuxBootSplash()
                 }
             }
         }

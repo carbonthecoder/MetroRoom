@@ -1450,7 +1450,10 @@ internal class AndroidQueueCoordinator(
     }
 
     // Only radio candidates pass through here, so feed filtering applies.
-    private fun isSongBlocked(song: SongItem): Boolean = BlockedContent.isHiddenFromFeeds(song) || SoundProof.matches(song)
+    private fun isSongBlocked(song: SongItem): Boolean =
+        BlockedContent.isHiddenFromFeeds(song) ||
+            SoundProof.matches(song) ||
+            (Settings.shared.skipDislikedSongs && com.metrolist.shared.state.SongLikeState.isDisliked(song.id))
 
     suspend fun <T> withQueueLoading(
         isPlaybackLoading: Boolean = false,

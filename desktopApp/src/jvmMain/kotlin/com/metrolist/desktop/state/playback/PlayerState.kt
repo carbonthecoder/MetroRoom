@@ -5680,14 +5680,19 @@ object PlayerState {
     private fun isPlaybackActive(): Boolean =
         castManager.state.value.let { cast -> if (cast.isConnected) cast.isActivelyPlaying else player.isAudible }
 
-    private fun isSongBlocked(songId: String): Boolean = BlockedContent.isSongBlocked(songId)
+    private fun isSongBlocked(songId: String): Boolean =
+        BlockedContent.isSongBlocked(songId) ||
+            (Settings.shared.skipDislikedSongs && SongLikeState.isDisliked(songId))
 
     private fun forcedPlaybackClientId(): String? =
         Settings.shared.devtoolsPlaybackClient
             .takeUnless { it == PlaybackClientCatalog.AUTOMATIC_ID }
             ?.takeIf(PlaybackClientCatalog::isDevtoolsOverrideAllowed)
 
-    private fun isSongBlocked(song: SongItem): Boolean = song.isUnavailable || BlockedContent.isBlocked(song)
+    private fun isSongBlocked(song: SongItem): Boolean =
+        song.isUnavailable ||
+            BlockedContent.isBlocked(song) ||
+            (Settings.shared.skipDislikedSongs && SongLikeState.isDisliked(song.id))
 
     private fun autoSkipBlockedSong(songId: String) {
         val currentIsBlocked = currentTrack?.id == songId && currentTrack?.let(::isSongBlocked) == true

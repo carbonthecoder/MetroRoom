@@ -226,6 +226,10 @@ fun ListenTogetherChatPanel(
     val hasVotedSkip = currentUserId in derived.voteSkipUserIds
     val skipVoteCount = derived.voteSkipUserIds.size
     val skipVotesNeeded = derived.votesNeeded
+    val approvalChoice = derived.userApprovalChoice(currentUserId)
+    val approveCount = derived.approveUserIds.size
+    val denyCount = derived.denyUserIds.size
+    val approvalStatus = derived.approvalStatus
 
     LaunchedEffect(currentTrackId, skipVoteCount, skipVotesNeeded, isHost) {
         val trackId = currentTrackId.orEmpty()
@@ -298,44 +302,117 @@ fun ListenTogetherChatPanel(
             }
         }
 
-        // Quick floating song reaction strip + live vote-to-skip pill.
+        // Distinct track voting controls (Skip Vote vs Approval Vote) + quick reactions.
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!currentTrackId.isNullOrBlank()) {
+                // 1. SKIP VOTE (amber/cyan toggle with undo).
                 Surface(
                     shape = RoundedCornerShape(50),
                     color =
                         if (hasVotedSkip) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            Color(0xFF92400E).copy(alpha = 0.85f)
                         } else {
                             MaterialTheme.colorScheme.secondaryContainer
                         },
                     modifier =
                         Modifier
                             .clip(RoundedCornerShape(50))
-                            .clickable(enabled = !hasVotedSkip && !inputBlocked) {
-                                chatController.sendText(text = RoomPowerUps.voteSkipMarker(currentTrackId))
+                            .clickable(enabled = !inputBlocked) {
+                                chatController.sendText(
+                                    text =
+                                        if (hasVotedSkip) {
+                                            RoomPowerUps.unvoteSkipMarker(currentTrackId)
+                                        } else {
+                                            RoomPowerUps.voteSkipMarker(currentTrackId)
+                                        },
+                                )
                             },
                 ) {
                     Text(
-                        text = "⏭ Skip $skipVoteCount/$skipVotesNeeded",
+                        text =
+                            if (hasVotedSkip) {
+                                "⏭ Voted Skip $skipVoteCount/$skipVotesNeeded"
+                            } else {
+                                "⏭ Skip $skipVoteCount/$skipVotesNeeded"
+                            },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color =
-                            if (hasVotedSkip) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            },
+                        color = if (hasVotedSkip) Color(0xFFFEF3C7) else MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     )
+                }
+
+                // 2. APPROVAL VOTE (distinct Approve / Deny pill + status).
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp),
+                    ) {
+                        val approveSelected = approvalChoice == RoomPowerUps.ApprovalChoice.APPROVE
+                        val denySelected = approvalChoice == RoomPowerUps.ApprovalChoice.DENY
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (approveSelected) Color(0xFF065F46) else Color.Transparent,
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable(enabled = !inputBlocked) {
+                                        chatController.sendText(
+                                            text =
+                                                if (approveSelected) {
+                                                    RoomPowerUps.clearApprovalVoteMarker(currentTrackId)
+                                                } else {
+                                                    RoomPowerUps.approveMarker(currentTrackId)
+                                                },
+                                        )
+                                    },
+                        ) {
+                            Text(
+                                text = "👍 $approveCount",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (approveSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (approveSelected) Color(0xFFD1FAE5) else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (denySelected) Color(0xFF9F1239) else Color.Transparent,
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable(enabled = !inputBlocked) {
+                                        chatController.sendText(
+                                            text =
+                                                if (denySelected) {
+                                                    RoomPowerUps.clearApprovalVoteMarker(currentTrackId)
+                                                } else {
+                                                    RoomPowerUps.denyMarker(currentTrackId)
+                                                },
+                                        )
+                                    },
+                        ) {
+                            Text(
+                                text = "👎 $denyCount",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (denySelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (denySelected) Color(0xFFFFE4E6) else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
                 }
             }
             EmojiCatalog.quickReactions.forEach { emoji ->
@@ -354,6 +431,23 @@ fun ListenTogetherChatPanel(
                     )
                 }
             }
+        }
+        if (!currentTrackId.isNullOrBlank() && (approveCount > 0 || denyCount > 0 || skipVoteCount > 0)) {
+            val statusText =
+                when {
+                    skipVoteCount >= skipVotesNeeded -> "Skip vote passed — jumping to next track"
+                    approvalStatus == RoomPowerUps.ApprovalStatus.APPROVED -> "Track approved by room ($approveCount/$skipVotesNeeded)"
+                    approvalStatus == RoomPowerUps.ApprovalStatus.DENIED -> "Track flagged by room ($denyCount/$skipVotesNeeded)"
+                    else -> "Votes: Skip $skipVoteCount/$skipVotesNeeded · Approve $approveCount · Deny $denyCount"
+                }
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
         }
 
         if (chatState.uploadingMedia) {

@@ -374,6 +374,10 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
             Column(Modifier.fillMaxSize()) {
+                AuxDesktopUpdateBanner(
+                    colorScheme = colorScheme,
+                    modifier = Modifier.padding(horizontal = if (isNavigationRail) 12.dp else 16.dp, vertical = 6.dp),
+                )
                 MainLayoutContent(
                     // The rail already spaces its items from the content.
                     startPadding = if (isNavigationRail) 0.dp else MainContentPadding,

@@ -70,33 +70,33 @@ fun metroRoomMotionScheme(): MotionScheme =
             spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 650f)
     }
 
-/** Deep obsidian midnight surfaces + electric cyan & violet accents matching the MetroRoom icon. */
+/** Cohesive deep slate-obsidian surfaces + crisp cyan & indigo accents matching the Aux icon. */
 fun ColorScheme.obsidianNeon(): ColorScheme =
     copy(
         primary = Color(0xFF22D3EE),
         onPrimary = Color(0xFF041319),
-        primaryContainer = Color(0xFF0E3A47),
-        onPrimaryContainer = Color(0xFFB5F2FF),
-        secondary = Color(0xFFA78BFA),
-        onSecondary = Color(0xFF1A0E38),
-        secondaryContainer = Color(0xFF2E1E5C),
-        onSecondaryContainer = Color(0xFFE6DCFF),
-        tertiary = Color(0xFFF472B6),
-        background = Color(0xFF0B0D14),
-        onBackground = Color(0xFFEFF3FF),
-        surface = Color(0xFF0B0D14),
-        onSurface = Color(0xFFEFF3FF),
+        primaryContainer = Color(0xFF0D3542),
+        onPrimaryContainer = Color(0xFFB7F3FF),
+        secondary = Color(0xFF818CF8),
+        onSecondary = Color(0xFF0F1435),
+        secondaryContainer = Color(0xFF1F274D),
+        onSecondaryContainer = Color(0xFFDDE2FF),
+        tertiary = Color(0xFF38BDF8),
+        background = Color(0xFF0B0E14),
+        onBackground = Color(0xFFEDF2FA),
+        surface = Color(0xFF0B0E14),
+        onSurface = Color(0xFFEDF2FA),
         surfaceDim = Color(0xFF080A0F),
-        surfaceBright = Color(0xFF252B40),
+        surfaceBright = Color(0xFF222A3D),
         surfaceContainerLowest = Color(0xFF07090E),
-        surfaceContainerLow = Color(0xFF10141F),
-        surfaceContainer = Color(0xFF141928),
-        surfaceContainerHigh = Color(0xFF1B2235),
-        surfaceContainerHighest = Color(0xFF232B42),
-        surfaceVariant = Color(0xFF1E2438),
-        onSurfaceVariant = Color(0xFF9EAAC4),
-        outline = Color(0xFF3A4563),
-        outlineVariant = Color(0xFF252E46),
+        surfaceContainerLow = Color(0xFF101520),
+        surfaceContainer = Color(0xFF141B29),
+        surfaceContainerHigh = Color(0xFF1A2234),
+        surfaceContainerHighest = Color(0xFF222C42),
+        surfaceVariant = Color(0xFF1C2436),
+        onSurfaceVariant = Color(0xFF98A5C0),
+        outline = Color(0xFF34405B),
+        outlineVariant = Color(0xFF222B40),
     )
 
 /** Not static: only the player reads it, and a static local would recompose the whole app on each track change. */

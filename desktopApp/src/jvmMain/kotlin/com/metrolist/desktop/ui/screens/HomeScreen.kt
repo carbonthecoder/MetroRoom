@@ -2,18 +2,33 @@
 
 package com.metrolist.desktop.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,7 +42,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.BrowseState
@@ -152,6 +176,42 @@ fun HomeScreen() {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),
             header = { horizontalShelves ->
+                // Desktop-native hero dashboard (Android Home stays untouched).
+                item(key = "aux_desktop_hero") {
+                    val featuredSong =
+                        PlayerState.currentTrack
+                            ?: uiState.speedDialItems.firstOrNull { it is SongItem } as? SongItem
+                            ?: uiState.sections.asSequence().flatMap { it.items.asSequence() }.firstOrNull { it is SongItem } as? SongItem
+                    val quickShufflePool =
+                        remember(uiState.speedDialItems, uiState.sections) {
+                            (uiState.speedDialItems.filterIsInstance<SongItem>() +
+                                uiState.sections.flatMap { it.items.filterIsInstance<SongItem>() })
+                                .distinctBy { it.id }
+                                .take(40)
+                        }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        AuxDesktopHomeDashboard(
+                            featuredSong = featuredSong,
+                            isPlaying = PlayerState.isPlaying && PlayerState.currentTrack?.id == featuredSong?.id,
+                            onPlayFeatured = { song ->
+                                if (PlayerState.currentTrack?.id == song.id) {
+                                    PlayerState.togglePlay()
+                                } else {
+                                    PlayerState.playTrack(song)
+                                }
+                            },
+                            onShuffleAll = {
+                                if (quickShufflePool.isNotEmpty()) PlayerState.shuffleQueue(quickShufflePool)
+                            },
+                            onOpenLiked = { LibraryState.navigateToAutoPlaylist("liked") },
+                            onOpenDownloads = { LibraryState.navigateToAutoPlaylist("downloaded") },
+                            onOpenLibrary = { DesktopNavigation.navigate(Screen.Library) },
+                            onOpenLiveRooms = { DesktopNavigation.navigate(Screen.ListenTogether) },
+                            showLiveRooms = Settings.shared.listenTogetherEnabled,
+                            modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                        )
+                    }
+                }
                 if (uiState.chips.isNotEmpty()) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()
@@ -309,6 +369,240 @@ private fun openHomeItem(item: YTItem) {
 
         is EpisodeItem -> {
             PlayerState.playTrack(item.toSongItem())
+        }
+    }
+}
+
+@Composable
+private fun AuxDesktopHomeDashboard(
+    featuredSong: SongItem?,
+    isPlaying: Boolean,
+    onPlayFeatured: (SongItem) -> Unit,
+    onShuffleAll: () -> Unit,
+    onOpenLiked: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onOpenLibrary: () -> Unit,
+    onOpenLiveRooms: () -> Unit,
+    showLiveRooms: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val heroCard: @Composable (Modifier) -> Unit = { cardModifier ->
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = colors.surfaceContainer,
+            modifier =
+                cardModifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(20.dp)),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(
+                                    colors.primary.copy(alpha = 0.14f),
+                                    colors.secondary.copy(alpha = 0.08f),
+                                    colors.surfaceContainer,
+                                ),
+                            ),
+                        ).padding(20.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(92.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(colors.surfaceContainerHighest),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (featuredSong?.thumbnail != null) {
+                            AsyncImage(
+                                url = featuredSong.thumbnail,
+                                contentDescription = featuredSong.title,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            Icon(
+                                MetrolistIcons.Outlined.MusicNote,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(36.dp),
+                            )
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = if (isPlaying) "// now playing" else "// jump back in",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            color = colors.primary,
+                        )
+                        Text(
+                            text = featuredSong?.title ?: "Ready when you are",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = featuredSong?.artists?.joinToString { it.name }?.takeIf { it.isNotBlank() }
+                                ?: "Pick a track below or shuffle the feed.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
+                                onClick = { if (featuredSong != null) onPlayFeatured(featuredSong) else onShuffleAll() },
+                                shapes = ButtonDefaults.shapes(),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            ) {
+                                Icon(
+                                    if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isPlaying) "Pause" else if (featuredSong != null) "Play" else "Shuffle")
+                            }
+                            if (featuredSong != null) {
+                                FilledTonalButton(
+                                    onClick = onShuffleAll,
+                                    shapes = ButtonDefaults.shapes(),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                ) {
+                                    Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Shuffle")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val quickHub: @Composable (Modifier) -> Unit = { hubModifier ->
+        Column(
+            modifier = hubModifier,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DesktopQuickHubTile(
+                    icon = MetrolistIcons.Filled.Favorite,
+                    label = "Liked Songs",
+                    sublabel = "Favorites",
+                    onClick = onOpenLiked,
+                    modifier = Modifier.weight(1f),
+                )
+                DesktopQuickHubTile(
+                    icon = MetrolistIcons.Outlined.Download,
+                    label = "Downloads",
+                    sublabel = "Offline ready",
+                    onClick = onOpenDownloads,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                DesktopQuickHubTile(
+                    icon = MetrolistIcons.Outlined.LibraryMusic,
+                    label = "Playlists",
+                    sublabel = "Your library",
+                    onClick = onOpenLibrary,
+                    modifier = Modifier.weight(1f),
+                )
+                DesktopQuickHubTile(
+                    icon = MetrolistIcons.Outlined.Group,
+                    label = if (showLiveRooms) "Live Rooms" else "History",
+                    sublabel = if (showLiveRooms) "Listen & vote" else "Recently played",
+                    onClick = if (showLiveRooms) onOpenLiveRooms else { { DesktopNavigation.navigate(Screen.History) } },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+
+    BoxWithConstraints(modifier = modifier) {
+        if (maxWidth >= 780.dp) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                heroCard(Modifier.weight(1.45f))
+                quickHub(Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                heroCard(Modifier.fillMaxWidth())
+                quickHub(Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesktopQuickHubTile(
+    icon: ImageVector,
+    label: String,
+    sublabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = colors.surfaceContainerHigh,
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(14.dp))
+                .border(1.dp, colors.outlineVariant.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
+                .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = colors.primaryContainer.copy(alpha = 0.72f),
+                modifier = Modifier.size(34.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = sublabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

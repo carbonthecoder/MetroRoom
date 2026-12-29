@@ -47,9 +47,9 @@ object MetroRoomThemes {
                 id = "default",
                 label = "Midnight Cyan",
                 primary = Color(0xFF22D3EE),
-                secondary = Color(0xFF8B5CF6),
+                secondary = Color(0xFF818CF8),
                 glowStart = Color(0xFF22D3EE),
-                glowEnd = Color(0xFF8B5CF6),
+                glowEnd = Color(0xFF6366F1),
             ),
             MetroRoomThemePreset(
                 id = "violet_room",

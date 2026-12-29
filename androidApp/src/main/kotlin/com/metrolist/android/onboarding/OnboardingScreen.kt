@@ -88,10 +88,11 @@ internal fun OnboardingScreen(
                 add(OnboardingPage.WELCOME)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
-                if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.NOTIFICATIONS)
-                add(OnboardingPage.LANGUAGE_LYRICS)
+                add(OnboardingPage.LOOK_AND_VIBE)
                 add(OnboardingPage.PLAYBACK)
+                add(OnboardingPage.LANGUAGE_LYRICS)
+                if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.FINISH)
             }
         }
@@ -140,8 +141,7 @@ internal fun OnboardingScreen(
                 if (startingFresh) {
                     libraryStartedFresh = true
                     error = null
-                    currentPageName =
-                        if (isAndroidCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
+                    currentPageName = OnboardingPage.NOTIFICATIONS.name
                 } else {
                     nextPage()
                 }
@@ -175,10 +175,11 @@ internal fun OnboardingScreen(
                     OnboardingPage.WELCOME -> MetrolistIcons.Outlined.MusicNote
                     OnboardingPage.MIGRATION -> MetrolistIcons.Outlined.LibraryMusic
                     OnboardingPage.MIGRATION_COMPLETE -> MetrolistIcons.Filled.Check
-                    OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
                     OnboardingPage.NOTIFICATIONS -> MetrolistIcons.Outlined.NotificationsNone
-                    OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
+                    OnboardingPage.LOOK_AND_VIBE -> MetrolistIcons.Outlined.Palette
                     OnboardingPage.PLAYBACK -> MetrolistIcons.Outlined.PlayArrow
+                    OnboardingPage.LANGUAGE_LYRICS -> MetrolistIcons.Outlined.Language
+                    OnboardingPage.CRASH_REPORTS -> MetrolistIcons.Outlined.Security
                     OnboardingPage.FINISH -> MetrolistIcons.Filled.Check
                 },
             step = index + 1,
@@ -186,7 +187,7 @@ internal fun OnboardingScreen(
             primaryLabel =
                 when (page) {
                     OnboardingPage.WELCOME -> {
-                        stringResource(Res.string.onboarding_begin_setup)
+                        "Let's go"
                     }
 
                     OnboardingPage.MIGRATION -> {
@@ -197,16 +198,16 @@ internal fun OnboardingScreen(
                         stringResource(Res.string.continue_action)
                     }
 
-                    OnboardingPage.CRASH_REPORTS -> {
-                        stringResource(Res.string.yes)
-                    }
-
                     OnboardingPage.NOTIFICATIONS -> {
-                        stringResource(Res.string.yes)
+                        "Turn on notifications"
                     }
 
-                    OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
+                    OnboardingPage.LOOK_AND_VIBE, OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
                         stringResource(Res.string.continue_action)
+                    }
+
+                    OnboardingPage.CRASH_REPORTS -> {
+                        "Sure, send them"
                     }
 
                     OnboardingPage.FINISH -> {
@@ -228,14 +229,14 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.CRASH_REPORTS -> {
-                        stringResource(Res.string.no)
+                        "Nope"
                     }
 
                     OnboardingPage.NOTIFICATIONS -> {
-                        stringResource(Res.string.no)
+                        "Skip"
                     }
 
-                    OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
+                    OnboardingPage.LOOK_AND_VIBE, OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
                         null
                     }
 
@@ -274,7 +275,7 @@ internal fun OnboardingScreen(
                         }
                     }
 
-                    OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
+                    OnboardingPage.LOOK_AND_VIBE, OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
                         nextPage()
                     }
 
@@ -376,6 +377,9 @@ internal fun OnboardingScreen(
                     emptyList()
                 },
             onLogin = { onComplete(sendCrashReports, OnboardingDestination.LOGIN) },
+            onImportSpotify = { onComplete(sendCrashReports, OnboardingDestination.IMPORT_SPOTIFY) },
+            onImportAppleMusic = { onComplete(sendCrashReports, OnboardingDestination.IMPORT_APPLE_MUSIC) },
+            onContinueAsGuest = { onComplete(sendCrashReports, OnboardingDestination.HOME) },
             onRestore = { onComplete(sendCrashReports, OnboardingDestination.BACKUP_RESTORE) },
         )
     }
@@ -383,33 +387,31 @@ internal fun OnboardingScreen(
 
 @Composable
 private fun OnboardingPage.title(): String =
-    stringResource(
-        when (this) {
-            OnboardingPage.WELCOME -> Res.string.side_menu_welcome
-            OnboardingPage.MIGRATION -> Res.string.onboarding_migration_title
-            OnboardingPage.MIGRATION_COMPLETE -> Res.string.onboarding_migration_complete_title
-            OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_title
-            OnboardingPage.NOTIFICATIONS -> Res.string.onboarding_notifications_title
-            OnboardingPage.LANGUAGE_LYRICS -> Res.string.settings_localization
-            OnboardingPage.PLAYBACK -> Res.string.settings_playback
-            OnboardingPage.FINISH -> Res.string.onboarding_finish_title
-        },
-    )
+    when (this) {
+        OnboardingPage.WELCOME -> "Okay, let's plug in."
+        OnboardingPage.MIGRATION -> stringResource(Res.string.onboarding_migration_title)
+        OnboardingPage.MIGRATION_COMPLETE -> stringResource(Res.string.onboarding_migration_complete_title)
+        OnboardingPage.NOTIFICATIONS -> "Can I tap you on the shoulder?"
+        OnboardingPage.LOOK_AND_VIBE -> "Pick your vibe"
+        OnboardingPage.PLAYBACK -> "How should it sound?"
+        OnboardingPage.LANGUAGE_LYRICS -> "Words & regions"
+        OnboardingPage.CRASH_REPORTS -> "Send crash dumps?"
+        OnboardingPage.FINISH -> "Pick your doorway"
+    }
 
 @Composable
 private fun OnboardingPage.description(): String =
-    stringResource(
-        when (this) {
-            OnboardingPage.WELCOME -> Res.string.onboarding_welcome_description
-            OnboardingPage.MIGRATION -> Res.string.onboarding_migration_description
-            OnboardingPage.MIGRATION_COMPLETE -> Res.string.onboarding_migration_complete_description
-            OnboardingPage.CRASH_REPORTS -> Res.string.onboarding_crash_reports_description
-            OnboardingPage.NOTIFICATIONS -> Res.string.onboarding_notifications_description
-            OnboardingPage.LANGUAGE_LYRICS -> Res.string.onboarding_language_lyrics_description
-            OnboardingPage.PLAYBACK -> Res.string.onboarding_playback_description
-            OnboardingPage.FINISH -> Res.string.onboarding_finish_description
-        },
-    )
+    when (this) {
+        OnboardingPage.WELCOME -> "A music app that doesn't hold your queue hostage or charge you rent. Streams, local files, live rooms with friends — just hit play."
+        OnboardingPage.MIGRATION -> stringResource(Res.string.onboarding_migration_description)
+        OnboardingPage.MIGRATION_COMPLETE -> stringResource(Res.string.onboarding_migration_complete_description)
+        OnboardingPage.NOTIFICATIONS -> "Only for stuff you'll actually care about — lockscreen controls, download progress, room invites, and new Aux builds."
+        OnboardingPage.LOOK_AND_VIBE -> "Simple Music UI keeps it clean. Switch colors whenever you get bored, no judgment."
+        OnboardingPage.PLAYBACK -> "Quick playback tweaks before the first song drops."
+        OnboardingPage.LANGUAGE_LYRICS -> "App language, lyrics translation, and romanization."
+        OnboardingPage.CRASH_REPORTS -> "Strictly opt-in. Just stack traces so bugs die faster — never your listening history."
+        OnboardingPage.FINISH -> "Sign in, pull your playlists over, or just jump in as a guest."
+    }
 
 @Composable
 private fun savedAccounts(): List<OnboardingAccount> {

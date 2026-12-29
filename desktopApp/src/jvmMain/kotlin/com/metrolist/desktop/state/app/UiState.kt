@@ -49,6 +49,8 @@ object UiState {
     var selectedSettingsPage by mutableStateOf<SettingsPageId?>(null)
     var openDevtoolsSettingsRequested by mutableStateOf(false)
     var openPlaylistImportRequested by mutableStateOf(false)
+    var showSpotifyImport by mutableStateOf(false)
+    var showAppleMusicImport by mutableStateOf(false)
     var showSignIn by mutableStateOf(false)
     var showSwitchChannel by mutableStateOf(false)
     var isCheckingForUpdates by mutableStateOf(false)

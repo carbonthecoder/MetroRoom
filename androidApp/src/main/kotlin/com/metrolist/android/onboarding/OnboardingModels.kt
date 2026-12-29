@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 internal enum class OnboardingDestination {
     HOME,
     LOGIN,
+    IMPORT_SPOTIFY,
+    IMPORT_APPLE_MUSIC,
     BACKUP_RESTORE,
 }
 
