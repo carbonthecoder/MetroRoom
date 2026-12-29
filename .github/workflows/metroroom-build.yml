@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "${{ secrets.KEYSTORE_BASE64 }}" && -n "${KEYSTORE_PASSWORD}" ]]; then
-            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/metroroom.jks"
-            export KEYSTORE_PATH="$RUNNER_TEMP/metroroom.jks"
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/metroroom.p12"
+            export KEYSTORE_PATH="$RUNNER_TEMP/metroroom.p12"
             ./gradlew :androidApp:assembleStandardRelease --no-daemon --stacktrace
           else
             ./gradlew :androidApp:assembleStandardDebug --no-daemon --stacktrace

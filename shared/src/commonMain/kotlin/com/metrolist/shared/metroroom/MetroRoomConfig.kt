@@ -6,7 +6,7 @@ package com.metrolist.shared.metroroom
  */
 object MetroRoomConfig {
     const val APP_NAME = "MetroRoom"
-    const val DEFAULT_SERVER_URL = "wss://room.ibrahim.is-cool.dev/ws"
+    const val DEFAULT_SERVER_URL = "wss://metroroom-server.cleverai001.workers.dev/ws"
 
     /**
      * GitHub repository slug ("owner/repo") used by the in-app updater.
