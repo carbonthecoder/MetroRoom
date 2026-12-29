@@ -222,6 +222,39 @@ class ChatController(
         )
     }
 
+    fun sendKlipySticker(
+        sticker: GifSearchItem,
+        replyToId: String = "",
+    ) {
+        if (!isAllowedGifUrl(sticker.url)) return
+        sendPacket(
+            MessageTypes.CHAT_SEND,
+            ChatSendPayload(
+                clientMsgId = randomClientMsgId(),
+                replyToId = replyToId,
+                gifUrl = sticker.url,
+                mediaWidth = sticker.width,
+                mediaHeight = sticker.height,
+                mediaKind = "sticker",
+            ),
+        )
+    }
+
+    fun sendBuiltInSticker(
+        token: String,
+        replyToId: String = "",
+    ) {
+        if (token.isBlank()) return
+        sendPacket(
+            MessageTypes.CHAT_SEND,
+            ChatSendPayload(
+                clientMsgId = randomClientMsgId(),
+                text = token,
+                replyToId = replyToId,
+            ),
+        )
+    }
+
     fun uploadAndSendMedia(
         bytes: ByteArray,
         mimeType: String,
@@ -285,13 +318,20 @@ class ChatController(
         _state.update { it.copy(uploadError = null) }
     }
 
-    suspend fun searchGifs(query: String): List<GifSearchItem> {
+    suspend fun searchGifs(query: String): List<GifSearchItem> = searchKlipy("gifs", query)
+
+    suspend fun searchStickers(query: String): List<GifSearchItem> = searchKlipy("stickers", query)
+
+    private suspend fun searchKlipy(
+        segment: String,
+        query: String,
+    ): List<GifSearchItem> {
         val current = _state.value
         val baseUrl = httpBaseUrlFromWs(serverUrlProvider())
         if (baseUrl.isBlank() || current.mediaToken.isBlank() || !current.gifsEnabled) return emptyList()
         return runCatching {
             val trimmed = query.trim()
-            val endpoint = if (trimmed.isEmpty()) "$baseUrl/api/gifs/trending" else "$baseUrl/api/gifs/search"
+            val endpoint = if (trimmed.isEmpty()) "$baseUrl/api/$segment/trending" else "$baseUrl/api/$segment/search"
             val response =
                 httpClientProvider().get(endpoint) {
                     header("Authorization", "Bearer ${current.mediaToken}")

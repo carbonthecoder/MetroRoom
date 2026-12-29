@@ -68,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
@@ -90,6 +91,7 @@ import com.metrolist.shared.generated.resources.metroroom_chat_empty
 import com.metrolist.shared.generated.resources.metroroom_chat_gif_label
 import com.metrolist.shared.generated.resources.metroroom_chat_gif_search_hint
 import com.metrolist.shared.generated.resources.metroroom_chat_gif_title
+import com.metrolist.shared.generated.resources.metroroom_chat_gifs_unconfigured
 import com.metrolist.shared.generated.resources.metroroom_chat_input_hint
 import com.metrolist.shared.generated.resources.metroroom_chat_media_audio
 import com.metrolist.shared.generated.resources.metroroom_chat_media_video
@@ -98,8 +100,13 @@ import com.metrolist.shared.generated.resources.metroroom_chat_muted_banner
 import com.metrolist.shared.generated.resources.metroroom_chat_reply
 import com.metrolist.shared.generated.resources.metroroom_chat_send
 import com.metrolist.shared.generated.resources.metroroom_chat_share_timestamp
+import com.metrolist.shared.generated.resources.metroroom_chat_sticker_label
+import com.metrolist.shared.generated.resources.metroroom_chat_stickers_search_hint
 import com.metrolist.shared.generated.resources.metroroom_chat_tab
+import com.metrolist.shared.generated.resources.metroroom_chat_tab_emoji
+import com.metrolist.shared.generated.resources.metroroom_chat_tab_gifs
 import com.metrolist.shared.generated.resources.metroroom_chat_tab_room
+import com.metrolist.shared.generated.resources.metroroom_chat_tab_stickers
 import com.metrolist.shared.generated.resources.metroroom_chat_toggle_off
 import com.metrolist.shared.generated.resources.metroroom_chat_toggle_on
 import com.metrolist.shared.generated.resources.metroroom_chat_unmute_user
@@ -204,7 +211,7 @@ fun ListenTogetherChatPanel(
     var inputText by remember { mutableStateOf("") }
     var replyTarget by remember { mutableStateOf<ChatMessage?>(null) }
     var showEmojiPicker by remember { mutableStateOf(false) }
-    var showGifPicker by remember { mutableStateOf(false) }
+    var pickerTab by remember { mutableStateOf(0) } // 0 = Emoji, 1 = GIFs, 2 = Stickers
     var reactingMessageId by remember { mutableStateOf<String?>(null) }
 
     val canSend = chatState.chatEnabled || isHost
@@ -400,9 +407,17 @@ fun ListenTogetherChatPanel(
             }
         }
 
-        // Inline emoji picker drawer.
+        // Discord-style unified drawer: Emoji | GIFs | Stickers.
         AnimatedVisibility(visible = showEmojiPicker) {
-            EmojiPickerDrawer(
+            ExpressionPickerDrawer(
+                selectedTab = if (reactingMessageId != null) 0 else pickerTab,
+                onSelectTab = {
+                    reactingMessageId = null
+                    pickerTab = it
+                },
+                gifsEnabled = chatState.gifsEnabled,
+                searchGifs = chatController::searchGifs,
+                searchStickers = chatController::searchStickers,
                 onSelectEmoji = { emoji ->
                     val target = reactingMessageId
                     if (target != null) {
@@ -412,6 +427,24 @@ fun ListenTogetherChatPanel(
                     } else {
                         inputText += emoji
                     }
+                },
+                onSelectGif = { gif ->
+                    chatController.sendGif(gif, replyTarget?.messageId.orEmpty())
+                    replyTarget = null
+                    showEmojiPicker = false
+                },
+                onSelectKlipySticker = { sticker ->
+                    chatController.sendKlipySticker(sticker, replyTarget?.messageId.orEmpty())
+                    replyTarget = null
+                    showEmojiPicker = false
+                },
+                onSelectBuiltInSticker = { sticker ->
+                    chatController.sendBuiltInSticker(
+                        EmojiCatalog.formatBuiltInStickerToken(sticker.id),
+                        replyTarget?.messageId.orEmpty(),
+                    )
+                    replyTarget = null
+                    showEmojiPicker = false
                 },
                 onClose = {
                     showEmojiPicker = false
@@ -436,25 +469,51 @@ fun ListenTogetherChatPanel(
                 IconButton(
                     onClick = {
                         reactingMessageId = null
-                        showEmojiPicker = !showEmojiPicker
+                        if (showEmojiPicker && pickerTab == 0) {
+                            showEmojiPicker = false
+                        } else {
+                            pickerTab = 0
+                            showEmojiPicker = true
+                        }
                     },
                     enabled = !inputBlocked,
                     modifier = Modifier.size(36.dp),
                 ) {
                     Text("😊", fontSize = 18.sp)
                 }
-                if (chatState.gifsEnabled) {
-                    TextButton(
-                        onClick = { showGifPicker = true },
-                        enabled = !inputBlocked,
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                    ) {
-                        Text(
-                            stringResource(Res.string.metroroom_chat_gif_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                TextButton(
+                    onClick = {
+                        reactingMessageId = null
+                        if (showEmojiPicker && pickerTab == 1) {
+                            showEmojiPicker = false
+                        } else {
+                            pickerTab = 1
+                            showEmojiPicker = true
+                        }
+                    },
+                    enabled = !inputBlocked,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                ) {
+                    Text(
+                        stringResource(Res.string.metroroom_chat_gif_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        reactingMessageId = null
+                        if (showEmojiPicker && pickerTab == 2) {
+                            showEmojiPicker = false
+                        } else {
+                            pickerTab = 2
+                            showEmojiPicker = true
+                        }
+                    },
+                    enabled = !inputBlocked,
+                    modifier = Modifier.size(34.dp),
+                ) {
+                    Text("✨", fontSize = 16.sp)
                 }
                 if (chatState.mediaSupported) {
                     IconButton(
@@ -540,21 +599,10 @@ fun ListenTogetherChatPanel(
         }
     }
 
-    if (showGifPicker) {
-        GifPickerDialog(
-            search = chatController::searchGifs,
-            onSelect = { gif ->
-                chatController.sendGif(gif, replyTarget?.messageId.orEmpty())
-                replyTarget = null
-                showGifPicker = false
-            },
-            onDismiss = { showGifPicker = false },
-        )
-    }
-
     // Keep reaction picker synchronized with inline emoji drawer.
     LaunchedEffect(reactingMessageId) {
         if (reactingMessageId != null) {
+            pickerTab = 0
             showEmojiPicker = true
         }
     }
@@ -593,8 +641,13 @@ private fun ChatMessageBubble(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val alignment = if (isMine) Alignment.End else Alignment.Start
+    val builtInSticker = remember(message.text, message.deleted) {
+        if (message.deleted) null else EmojiCatalog.parseBuiltInSticker(message.text)
+    }
+    val isStickerBubble = builtInSticker != null || (!message.deleted && message.mediaKind == "sticker")
     val bubbleColor =
         when {
+            isStickerBubble -> Color.Transparent
             message.deleted -> MaterialTheme.colorScheme.surfaceContainerLow
             isMine -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -657,6 +710,29 @@ private fun ChatMessageBubble(
                             fontStyle = FontStyle.Italic,
                             color = textColor,
                         )
+                    } else if (builtInSticker != null) {
+                        Column(
+                            horizontalAlignment = if (isMine) Alignment.End else Alignment.Start,
+                            modifier = Modifier.padding(vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = builtInSticker.emoji,
+                                fontSize = 64.sp,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(50),
+                            ) {
+                                Text(
+                                    text = builtInSticker.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
                     } else {
                         if (message.hasTrackStamp) {
                             Surface(
@@ -739,13 +815,17 @@ private fun ChatMessageBubble(
                                 AsyncImage(
                                     model = request,
                                     contentDescription = message.mediaKind,
-                                    contentScale = ContentScale.Crop,
+                                    contentScale = if (message.mediaKind == "sticker") ContentScale.Fit else ContentScale.Crop,
                                     modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(ratio)
-                                            .heightIn(max = 220.dp)
-                                            .clip(RoundedCornerShape(12.dp)),
+                                        if (message.mediaKind == "sticker") {
+                                            Modifier.size(148.dp)
+                                        } else {
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .aspectRatio(ratio)
+                                                .heightIn(max = 220.dp)
+                                                .clip(RoundedCornerShape(12.dp))
+                                        },
                                 )
                             }
                             if (message.text.isNotBlank()) Spacer(Modifier.height(4.dp))
@@ -854,16 +934,39 @@ private fun ChatMessageBubble(
 }
 
 @Composable
-private fun EmojiPickerDrawer(
+private fun ExpressionPickerDrawer(
+    selectedTab: Int,
+    onSelectTab: (Int) -> Unit,
+    gifsEnabled: Boolean,
+    searchGifs: suspend (String) -> List<GifSearchItem>,
+    searchStickers: suspend (String) -> List<GifSearchItem>,
     onSelectEmoji: (String) -> Unit,
+    onSelectGif: (GifSearchItem) -> Unit,
+    onSelectKlipySticker: (GifSearchItem) -> Unit,
+    onSelectBuiltInSticker: (StickerPackItem) -> Unit,
     onClose: () -> Unit,
 ) {
     var selectedCategory by remember { mutableStateOf(0) }
-    val (_, emojis) = EmojiCatalog.categories[selectedCategory]
+    var searchQuery by remember(selectedTab) { mutableStateOf("") }
+    var remoteResults by remember(selectedTab) { mutableStateOf<List<GifSearchItem>>(emptyList()) }
+    var loading by remember(selectedTab) { mutableStateOf(false) }
+
+    LaunchedEffect(selectedTab, searchQuery, gifsEnabled) {
+        if (!gifsEnabled || selectedTab == 0) {
+            remoteResults = emptyList()
+            loading = false
+            return@LaunchedEffect
+        }
+        loading = true
+        if (searchQuery.isNotBlank()) delay(280)
+        remoteResults = if (selectedTab == 1) searchGifs(searchQuery) else searchStickers(searchQuery)
+        loading = false
+    }
+
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        modifier = Modifier.fillMaxWidth().height(210.dp),
+        modifier = Modifier.fillMaxWidth().height(265.dp),
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Row(
@@ -872,101 +975,158 @@ private fun EmojiPickerDrawer(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    EmojiCatalog.categories.forEachIndexed { idx, (label, _) ->
-                        FilterChip(
-                            selected = idx == selectedCategory,
-                            onClick = { selectedCategory = idx },
-                            label = { Text(label, style = MaterialTheme.typography.labelSmall) },
-                        )
-                    }
+                    FilterChip(
+                        selected = selectedTab == 0,
+                        onClick = { onSelectTab(0) },
+                        label = { Text(stringResource(Res.string.metroroom_chat_tab_emoji), style = MaterialTheme.typography.labelSmall) },
+                    )
+                    FilterChip(
+                        selected = selectedTab == 1,
+                        onClick = { onSelectTab(1) },
+                        label = { Text(stringResource(Res.string.metroroom_chat_tab_gifs), style = MaterialTheme.typography.labelSmall) },
+                    )
+                    FilterChip(
+                        selected = selectedTab == 2,
+                        onClick = { onSelectTab(2) },
+                        label = { Text(stringResource(Res.string.metroroom_chat_tab_stickers), style = MaterialTheme.typography.labelSmall) },
+                    )
                 }
                 IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
                     Icon(MetrolistIcons.Outlined.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 40.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(emojis) { emoji ->
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .clickable { onSelectEmoji(emoji) },
-                        contentAlignment = Alignment.Center,
+
+            when (selectedTab) {
+                0 -> {
+                    val (_, emojis) = EmojiCatalog.categories[selectedCategory]
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+                        EmojiCatalog.categories.forEachIndexed { idx, (label, _) ->
+                            FilterChip(
+                                selected = idx == selectedCategory,
+                                onClick = { selectedCategory = idx },
+                                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                            )
+                        }
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 40.dp),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
-                        Text(emoji, fontSize = 22.sp)
+                        items(emojis) { emoji ->
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .clickable { onSelectEmoji(emoji) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(emoji, fontSize = 22.sp)
+                            }
+                        }
+                    }
+                }
+
+                1 -> {
+                    if (!gifsEnabled) {
+                        Box(modifier = Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = stringResource(Res.string.metroroom_chat_gifs_unconfigured),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text(stringResource(Res.string.metroroom_chat_gif_search_hint)) },
+                            leadingIcon = { Icon(MetrolistIcons.Outlined.Search, contentDescription = null) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        )
+                        if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            items(remoteResults, key = { it.id.ifBlank { it.url } }) { gif ->
+                                AsyncImage(
+                                    model = gif.previewUrl,
+                                    contentDescription = gif.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1.4f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable { onSelectGif(gif) },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    if (gifsEnabled) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text(stringResource(Res.string.metroroom_chat_stickers_search_hint)) },
+                            leadingIcon = { Icon(MetrolistIcons.Outlined.Search, contentDescription = null) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        )
+                        if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 76.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        items(EmojiCatalog.builtInStickers, key = { "builtin_${it.id}" }) { sticker ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(14.dp),
+                                modifier =
+                                    Modifier
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onSelectBuiltInSticker(sticker) },
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                                ) {
+                                    Text(sticker.emoji, fontSize = 30.sp)
+                                    Text(
+                                        text = sticker.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                        items(remoteResults, key = { "klipy_${it.id.ifBlank { it.url }}" }) { sticker ->
+                            AsyncImage(
+                                model = sticker.previewUrl,
+                                contentDescription = sticker.title,
+                                contentScale = ContentScale.Fit,
+                                modifier =
+                                    Modifier
+                                        .size(76.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { onSelectKlipySticker(sticker) },
+                            )
+                        }
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun GifPickerDialog(
-    search: suspend (String) -> List<GifSearchItem>,
-    onSelect: (GifSearchItem) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<GifSearchItem>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-
-    LaunchedEffect(query) {
-        loading = true
-        if (query.isNotBlank()) delay(300)
-        results = search(query)
-        loading = false
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.metroroom_chat_gif_title)) },
-        text = {
-            Column(modifier = Modifier.fillMaxWidth().height(340.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(Res.string.metroroom_chat_gif_search_hint)) },
-                    leadingIcon = { Icon(MetrolistIcons.Outlined.Search, contentDescription = null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (loading) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                }
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(results, key = { it.id.ifBlank { it.url } }) { gif ->
-                        AsyncImage(
-                            model = gif.previewUrl,
-                            contentDescription = gif.title,
-                            contentScale = ContentScale.Crop,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(1.3f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable { onSelect(gif) },
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.cancel))
-            }
-        },
-    )
 }
 
 @Composable

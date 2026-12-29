@@ -6348,4 +6348,10 @@
     <string name="metroroom_chat_toggle_on">Enable chat</string>
     <string name="metroroom_chat_disabled_banner">The host disabled chat for this room.</string>
     <string name="metroroom_chat_muted_banner">You are muted in this room\'s chat.</string>
+    <string name="metroroom_chat_tab_emoji">Emoji</string>
+    <string name="metroroom_chat_tab_gifs">GIFs</string>
+    <string name="metroroom_chat_tab_stickers">Stickers</string>
+    <string name="metroroom_chat_gifs_unconfigured">Live GIF search needs KLIPY_API_KEY on the server. Built-in stickers work right now!</string>
+    <string name="metroroom_chat_stickers_search_hint">Search stickers…</string>
+    <string name="metroroom_chat_sticker_label">Sticker</string>
 </resources>
