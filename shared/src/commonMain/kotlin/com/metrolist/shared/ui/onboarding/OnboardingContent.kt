@@ -271,7 +271,7 @@ private fun OnboardingPageLayout(
 }
 
 @Composable
-internal fun QuietNotificationList() {
+fun QuietNotificationList() {
     val rows =
         listOf(
             MetrolistIcons.Outlined.PlayArrow to "Playback controls",
