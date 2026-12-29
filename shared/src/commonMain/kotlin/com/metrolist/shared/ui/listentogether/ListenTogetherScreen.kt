@@ -82,6 +82,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -248,6 +249,9 @@ import com.metrolist.shared.generated.resources.unblock
 import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.generated.resources.username_to_block
 import com.metrolist.shared.listentogether.ListenTogetherConnectionState
+import com.metrolist.shared.ui.listentogether.chat.FloatingReactionsOverlay
+import com.metrolist.shared.ui.listentogether.chat.ListenTogetherChatPanel
+import com.metrolist.shared.ui.listentogether.chat.RoomChatToggleBar
 import com.metrolist.shared.listentogether.ListenTogetherEvent
 import com.metrolist.shared.listentogether.ListenTogetherJoinRequest
 import com.metrolist.shared.listentogether.ListenTogetherLogEntry
@@ -1569,6 +1573,13 @@ private fun ListenTogetherRoomScreen(
     val authenticated by manager.roomAuthenticated.collectAsState()
     val failedTrack by manager.failedRoomTrack.collectAsState()
     val submittedSuggestions by manager.submittedSuggestions.collectAsState()
+    val chatState by manager.chat.state.collectAsState()
+    val currentUserId by manager.userId.collectAsState()
+    var showChatTab by remember { mutableStateOf(false) }
+    DisposableEffect(manager, showChatTab, chatState.chatSupported) {
+        manager.chat.setChatVisible(chatState.chatSupported && showChatTab)
+        onDispose { manager.chat.setChatVisible(false) }
+    }
     val copyLinkLabel = stringResource(Res.string.listen_together_copy_link)
     val copyCodeLabel = stringResource(Res.string.listen_together_copy_code)
     val hostLabel = stringResource(Res.string.listen_together_host)
@@ -1773,41 +1784,95 @@ private fun ListenTogetherRoomScreen(
             }
 
             if (twoPane) {
-                AdaptivePanes(
-                    firstPane = {
-                        DragScrollableColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = listPadding,
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            codeItems()
-                            playerItems()
-                        }
-                    },
-                    secondPane = {
-                        DragScrollableColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = listPadding,
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            peopleItems()
-                            settingsItems()
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    firstPaneWidth = null,
-                    spacing = 0.dp,
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AdaptivePanes(
+                        firstPane = {
+                            DragScrollableColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = listPadding,
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                codeItems()
+                                playerItems()
+                            }
+                        },
+                        secondPane = {
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                if (chatState.chatSupported) {
+                                    RoomChatToggleBar(
+                                        chatSelected = showChatTab,
+                                        unreadCount = chatState.unreadCount,
+                                        onSelectRoom = { showChatTab = false },
+                                        onSelectChat = { showChatTab = true },
+                                        modifier = Modifier.padding(horizontal = ListenTogetherScreenPadding, vertical = 8.dp),
+                                    )
+                                }
+                                if (chatState.chatSupported && showChatTab) {
+                                    ListenTogetherChatPanel(
+                                        chatController = manager.chat,
+                                        currentUserId = currentUserId.orEmpty(),
+                                        isHost = isHost,
+                                        currentTrackId = roomState.currentTrack?.id,
+                                        currentTrackTitle = roomState.currentTrack?.title,
+                                        currentTrackPositionMs = manager.currentPlaybackPositionMs(),
+                                        bottomInset = bottomInset,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                } else {
+                                    DragScrollableColumn(
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                                        contentPadding = listPadding,
+                                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                                    ) {
+                                        peopleItems()
+                                        settingsItems()
+                                    }
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        firstPaneWidth = null,
+                        spacing = 0.dp,
+                    )
+                    FloatingReactionsOverlay(reactions = chatState.floatingReactions)
+                }
             } else {
-                DragScrollableColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = listPadding,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    codeItems()
-                    peopleItems()
-                    playerItems()
-                    settingsItems()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (chatState.chatSupported) {
+                            RoomChatToggleBar(
+                                chatSelected = showChatTab,
+                                unreadCount = chatState.unreadCount,
+                                onSelectRoom = { showChatTab = false },
+                                onSelectChat = { showChatTab = true },
+                                modifier = Modifier.padding(horizontal = ListenTogetherScreenPadding, vertical = 8.dp),
+                            )
+                        }
+                        if (chatState.chatSupported && showChatTab) {
+                            ListenTogetherChatPanel(
+                                chatController = manager.chat,
+                                currentUserId = currentUserId.orEmpty(),
+                                isHost = isHost,
+                                currentTrackId = roomState.currentTrack?.id,
+                                currentTrackTitle = roomState.currentTrack?.title,
+                                currentTrackPositionMs = manager.currentPlaybackPositionMs(),
+                                bottomInset = bottomInset,
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            DragScrollableColumn(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                contentPadding = listPadding,
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                codeItems()
+                                peopleItems()
+                                playerItems()
+                                settingsItems()
+                            }
+                        }
+                    }
+                    FloatingReactionsOverlay(reactions = chatState.floatingReactions)
                 }
             }
         }

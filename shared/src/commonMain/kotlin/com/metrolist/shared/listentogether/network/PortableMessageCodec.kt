@@ -232,6 +232,75 @@ class PortableMessageCodec(
                 SuggestionSubmittedPayload(f.string(1), f.nested(2).orEmpty().track())
             }
 
+            MessageTypes.CHAT_SEND -> {
+                ChatSendPayload(
+                    clientMsgId = f.string(1),
+                    text = f.string(2),
+                    replyToId = f.string(3),
+                    mediaId = f.string(4),
+                    mediaUrl = f.string(5),
+                    mediaMime = f.string(6),
+                    mediaWidth = f.long(7).toInt(),
+                    mediaHeight = f.long(8).toInt(),
+                    mediaKind = f.string(9),
+                    gifUrl = f.string(10),
+                    trackId = f.string(11),
+                    trackTitle = f.string(12),
+                    trackPositionMs = f.long(13),
+                )
+            }
+
+            MessageTypes.CHAT_MESSAGE -> {
+                f.chatMessage()
+            }
+
+            MessageTypes.CHAT_HISTORY -> {
+                ChatHistoryPayload(
+                    messages = f.repeated(1).map { it.chatMessage() },
+                    chatEnabled = f.bool(2),
+                    mutedUserIds = f.strings(3),
+                    mediaToken = f.string(4),
+                    mediaEnabled = f.bool(5),
+                    gifsEnabled = f.bool(6),
+                )
+            }
+
+            MessageTypes.CHAT_REACT -> {
+                ChatReactPayload(f.string(1), f.string(2), f.bool(3))
+            }
+
+            MessageTypes.CHAT_REACTION_EVENT -> {
+                ChatReactionEventPayload(f.string(1), f.string(2), f.string(3), f.bool(4))
+            }
+
+            MessageTypes.CHAT_DELETE -> {
+                ChatDeletePayload(f.string(1))
+            }
+
+            MessageTypes.CHAT_DELETED -> {
+                ChatDeletedPayload(f.string(1), f.string(2))
+            }
+
+            MessageTypes.CHAT_MUTE -> {
+                ChatMutePayload(f.string(1), f.bool(2))
+            }
+
+            MessageTypes.CHAT_TOGGLE -> {
+                ChatTogglePayload(f.bool(1))
+            }
+
+            MessageTypes.CHAT_MODERATION -> {
+                ChatModerationPayload(f.bool(1), f.strings(2), f.string(3), f.bool(4), f.string(5))
+            }
+
+            MessageTypes.FLOATING_REACTION -> {
+                FloatingReactionPayload(f.string(1), f.string(2))
+            }
+
+            MessageTypes.FLOATING_REACTION_EVENT -> {
+                FloatingReactionEventPayload(f.string(1), f.string(2), f.string(3), f.string(4), f.long(5))
+            }
+
             else -> {
                 error("Payload not supported: $msgType")
             }
@@ -453,6 +522,87 @@ class PortableMessageCodec(
                     string(2, payload.reason)
                 }
 
+                is ChatSendPayload -> {
+                    string(1, payload.clientMsgId)
+                    string(2, payload.text)
+                    string(3, payload.replyToId)
+                    string(4, payload.mediaId)
+                    string(5, payload.mediaUrl)
+                    string(6, payload.mediaMime)
+                    long(7, payload.mediaWidth.toLong())
+                    long(8, payload.mediaHeight.toLong())
+                    string(9, payload.mediaKind)
+                    string(10, payload.gifUrl)
+                    string(11, payload.trackId)
+                    string(12, payload.trackTitle)
+                    long(13, payload.trackPositionMs)
+                }
+
+                is ChatReactPayload -> {
+                    string(1, payload.messageId)
+                    string(2, payload.emoji)
+                    bool(3, payload.add)
+                }
+
+                is ChatDeletePayload -> {
+                    string(1, payload.messageId)
+                }
+
+                is ChatMutePayload -> {
+                    string(1, payload.userId)
+                    bool(2, payload.muted)
+                }
+
+                is ChatTogglePayload -> {
+                    bool(1, payload.enabled)
+                }
+
+                is FloatingReactionPayload -> {
+                    string(1, payload.emoji)
+                    string(2, payload.trackId)
+                }
+
+                is ChatMessagePayload -> {
+                    encodeChatMessageFields(payload)
+                }
+
+                is ChatHistoryPayload -> {
+                    payload.messages.forEach { nested(1, message { encodeChatMessageFields(it) }) }
+                    bool(2, payload.chatEnabled)
+                    payload.mutedUserIds.forEach { string(3, it) }
+                    string(4, payload.mediaToken)
+                    bool(5, payload.mediaEnabled)
+                    bool(6, payload.gifsEnabled)
+                }
+
+                is ChatReactionEventPayload -> {
+                    string(1, payload.messageId)
+                    string(2, payload.emoji)
+                    string(3, payload.userId)
+                    bool(4, payload.add)
+                }
+
+                is ChatDeletedPayload -> {
+                    string(1, payload.messageId)
+                    string(2, payload.deletedBy)
+                }
+
+                is ChatModerationPayload -> {
+                    bool(1, payload.chatEnabled)
+                    payload.mutedUserIds.forEach { string(2, it) }
+                    string(3, payload.targetUserId)
+                    bool(4, payload.muted)
+                    string(5, payload.byUserId)
+                }
+
+                is FloatingReactionEventPayload -> {
+                    string(1, payload.emoji)
+                    string(2, payload.userId)
+                    string(3, payload.username)
+                    string(4, payload.trackId)
+                    long(5, payload.timestampMs)
+                }
+
                 else -> {
                     error("Unsupported payload")
                 }
@@ -512,6 +662,61 @@ class PortableMessageCodec(
             long(10),
             optionalString(11),
         )
+
+    private fun ProtoFields.chatMessage() =
+        ChatMessagePayload(
+            messageId = string(1),
+            clientMsgId = string(2),
+            userId = string(3),
+            username = string(4),
+            timestampMs = long(5),
+            text = string(6),
+            replyToId = string(7),
+            mediaId = string(8),
+            mediaUrl = string(9),
+            mediaMime = string(10),
+            mediaWidth = long(11).toInt(),
+            mediaHeight = long(12).toInt(),
+            mediaKind = string(13),
+            gifUrl = string(14),
+            trackId = string(15),
+            trackTitle = string(16),
+            trackPositionMs = long(17),
+            reactions = repeated(18).map { ChatReactionEntry(it.string(1), it.strings(2)) },
+            deleted = bool(19),
+            isSystem = bool(20),
+        )
+}
+
+private fun ProtoWriter.encodeChatMessageFields(msg: ChatMessagePayload) {
+    string(1, msg.messageId)
+    string(2, msg.clientMsgId)
+    string(3, msg.userId)
+    string(4, msg.username)
+    long(5, msg.timestampMs)
+    string(6, msg.text)
+    string(7, msg.replyToId)
+    string(8, msg.mediaId)
+    string(9, msg.mediaUrl)
+    string(10, msg.mediaMime)
+    long(11, msg.mediaWidth.toLong())
+    long(12, msg.mediaHeight.toLong())
+    string(13, msg.mediaKind)
+    string(14, msg.gifUrl)
+    string(15, msg.trackId)
+    string(16, msg.trackTitle)
+    long(17, msg.trackPositionMs)
+    msg.reactions.forEach { entry ->
+        nested(
+            18,
+            message {
+                string(1, entry.emoji)
+                entry.userIds.forEach { string(2, it) }
+            },
+        )
+    }
+    bool(19, msg.deleted)
+    bool(20, msg.isSystem)
 }
 
 private fun message(block: ProtoWriter.() -> Unit): ByteArray = ProtoWriter().apply(block).buffer.readByteArray()

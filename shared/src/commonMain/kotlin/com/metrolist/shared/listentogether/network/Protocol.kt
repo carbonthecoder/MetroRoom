@@ -50,6 +50,18 @@ object MessageTypes {
     const val ACK = "ack"
     const val SERVER_RESTARTING = "server_restarting"
     const val SUGGESTION_SUBMITTED = "suggestion_submitted"
+    const val CHAT_SEND = "chat_send"
+    const val CHAT_MESSAGE = "chat_message"
+    const val CHAT_HISTORY = "chat_history"
+    const val CHAT_REACT = "chat_react"
+    const val CHAT_REACTION_EVENT = "chat_reaction_event"
+    const val CHAT_DELETE = "chat_delete"
+    const val CHAT_DELETED = "chat_deleted"
+    const val CHAT_MUTE = "chat_mute"
+    const val CHAT_TOGGLE = "chat_toggle"
+    const val CHAT_MODERATION = "chat_moderation"
+    const val FLOATING_REACTION = "floating_reaction"
+    const val FLOATING_REACTION_EVENT = "floating_reaction_event"
 }
 
 object ProtocolFeatures {
@@ -62,6 +74,8 @@ object ProtocolFeatures {
     const val REPLACE_QUEUE = "replace_queue"
     const val HOST_SEQUENCE = "host_sequence"
     const val TRACK_REVISION = "track_revision"
+    const val CHAT = "chat"
+    const val MEDIA = "media"
 
     val supported =
         listOf(
@@ -74,6 +88,8 @@ object ProtocolFeatures {
             REPLACE_QUEUE,
             HOST_SEQUENCE,
             TRACK_REVISION,
+            CHAT,
+            MEDIA,
         )
 }
 

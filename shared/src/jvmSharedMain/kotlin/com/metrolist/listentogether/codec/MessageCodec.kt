@@ -11,9 +11,22 @@ import com.metrolist.shared.listentogether.network.ApproveSuggestionPayload
 import com.metrolist.shared.listentogether.network.BufferCompletePayload
 import com.metrolist.shared.listentogether.network.BufferReadyPayload
 import com.metrolist.shared.listentogether.network.BufferWaitPayload
+import com.metrolist.shared.listentogether.network.ChatDeletePayload
+import com.metrolist.shared.listentogether.network.ChatDeletedPayload
+import com.metrolist.shared.listentogether.network.ChatHistoryPayload
+import com.metrolist.shared.listentogether.network.ChatMessagePayload
+import com.metrolist.shared.listentogether.network.ChatModerationPayload
+import com.metrolist.shared.listentogether.network.ChatMutePayload
+import com.metrolist.shared.listentogether.network.ChatReactPayload
+import com.metrolist.shared.listentogether.network.ChatReactionEntry
+import com.metrolist.shared.listentogether.network.ChatReactionEventPayload
+import com.metrolist.shared.listentogether.network.ChatSendPayload
+import com.metrolist.shared.listentogether.network.ChatTogglePayload
 import com.metrolist.shared.listentogether.network.ClientCapabilities
 import com.metrolist.shared.listentogether.network.CreateRoomPayload
 import com.metrolist.shared.listentogether.network.ErrorPayload
+import com.metrolist.shared.listentogether.network.FloatingReactionEventPayload
+import com.metrolist.shared.listentogether.network.FloatingReactionPayload
 import com.metrolist.shared.listentogether.network.HostChangedPayload
 import com.metrolist.shared.listentogether.network.JoinApprovedPayload
 import com.metrolist.shared.listentogether.network.JoinRejectedPayload
@@ -485,6 +498,120 @@ class MessageCodec(
                     .build()
             }
 
+            is ChatSendPayload -> {
+                Listentogether.ChatSendPayload
+                    .newBuilder()
+                    .setClientMsgId(payload.clientMsgId)
+                    .setText(payload.text)
+                    .setReplyToId(payload.replyToId)
+                    .setMediaId(payload.mediaId)
+                    .setMediaUrl(payload.mediaUrl)
+                    .setMediaMime(payload.mediaMime)
+                    .setMediaWidth(payload.mediaWidth)
+                    .setMediaHeight(payload.mediaHeight)
+                    .setMediaKind(payload.mediaKind)
+                    .setGifUrl(payload.gifUrl)
+                    .setTrackId(payload.trackId)
+                    .setTrackTitle(payload.trackTitle)
+                    .setTrackPositionMs(payload.trackPositionMs)
+                    .build()
+            }
+
+            is ChatReactPayload -> {
+                Listentogether.ChatReactPayload
+                    .newBuilder()
+                    .setMessageId(payload.messageId)
+                    .setEmoji(payload.emoji)
+                    .setAdd(payload.add)
+                    .build()
+            }
+
+            is ChatDeletePayload -> {
+                Listentogether.ChatDeletePayload
+                    .newBuilder()
+                    .setMessageId(payload.messageId)
+                    .build()
+            }
+
+            is ChatMutePayload -> {
+                Listentogether.ChatMutePayload
+                    .newBuilder()
+                    .setUserId(payload.userId)
+                    .setMuted(payload.muted)
+                    .build()
+            }
+
+            is ChatTogglePayload -> {
+                Listentogether.ChatTogglePayload
+                    .newBuilder()
+                    .setEnabled(payload.enabled)
+                    .build()
+            }
+
+            is FloatingReactionPayload -> {
+                Listentogether.FloatingReactionPayload
+                    .newBuilder()
+                    .setEmoji(payload.emoji)
+                    .setTrackId(payload.trackId)
+                    .build()
+            }
+
+            is ChatMessagePayload -> {
+                chatMessageToProto(payload)
+            }
+
+            is ChatHistoryPayload -> {
+                Listentogether.ChatHistoryPayload
+                    .newBuilder()
+                    .addAllMessages(payload.messages.map(::chatMessageToProto))
+                    .setChatEnabled(payload.chatEnabled)
+                    .addAllMutedUserIds(payload.mutedUserIds)
+                    .setMediaToken(payload.mediaToken)
+                    .setMediaEnabled(payload.mediaEnabled)
+                    .setGifsEnabled(payload.gifsEnabled)
+                    .build()
+            }
+
+            is ChatReactionEventPayload -> {
+                Listentogether.ChatReactionEventPayload
+                    .newBuilder()
+                    .setMessageId(payload.messageId)
+                    .setEmoji(payload.emoji)
+                    .setUserId(payload.userId)
+                    .setAdd(payload.add)
+                    .build()
+            }
+
+            is ChatDeletedPayload -> {
+                Listentogether.ChatDeletedPayload
+                    .newBuilder()
+                    .setMessageId(payload.messageId)
+                    .setDeletedBy(payload.deletedBy)
+                    .build()
+            }
+
+            is ChatModerationPayload -> {
+                Listentogether.ChatModerationPayload
+                    .newBuilder()
+                    .setChatEnabled(payload.chatEnabled)
+                    .addAllMutedUserIds(payload.mutedUserIds)
+                    .setTargetUserId(payload.targetUserId)
+                    .setMuted(payload.muted)
+                    .setByUserId(payload.byUserId)
+                    .build()
+            }
+
+            is FloatingReactionEventPayload -> {
+                Listentogether.FloatingReactionEventPayload
+                    .newBuilder()
+                    .setEmoji(payload.emoji)
+                    .setUserId(payload.userId)
+                    .setUsername(payload.username)
+                    .setTrackId(payload.trackId)
+                    .setTimestampMs(payload.timestampMs)
+                    .build()
+            }
+
             else -> {
                 throw IllegalArgumentException("Unsupported payload type: ${payload::class.simpleName}")
             }
@@ -739,6 +866,86 @@ class MessageCodec(
                 SuggestionSubmittedPayload(pb.suggestionId, protoToTrackInfo(pb.trackInfo))
             }
 
+            MessageTypes.CHAT_SEND -> {
+                val pb = Listentogether.ChatSendPayload.parseFrom(payloadBytes)
+                ChatSendPayload(
+                    pb.clientMsgId,
+                    pb.text,
+                    pb.replyToId,
+                    pb.mediaId,
+                    pb.mediaUrl,
+                    pb.mediaMime,
+                    pb.mediaWidth,
+                    pb.mediaHeight,
+                    pb.mediaKind,
+                    pb.gifUrl,
+                    pb.trackId,
+                    pb.trackTitle,
+                    pb.trackPositionMs,
+                )
+            }
+
+            MessageTypes.CHAT_MESSAGE -> {
+                protoToChatMessage(Listentogether.ChatMessagePayload.parseFrom(payloadBytes))
+            }
+
+            MessageTypes.CHAT_HISTORY -> {
+                val pb = Listentogether.ChatHistoryPayload.parseFrom(payloadBytes)
+                ChatHistoryPayload(
+                    pb.messagesList.map(::protoToChatMessage),
+                    pb.chatEnabled,
+                    pb.mutedUserIdsList,
+                    pb.mediaToken,
+                    pb.mediaEnabled,
+                    pb.gifsEnabled,
+                )
+            }
+
+            MessageTypes.CHAT_REACT -> {
+                val pb = Listentogether.ChatReactPayload.parseFrom(payloadBytes)
+                ChatReactPayload(pb.messageId, pb.emoji, pb.add)
+            }
+
+            MessageTypes.CHAT_REACTION_EVENT -> {
+                val pb = Listentogether.ChatReactionEventPayload.parseFrom(payloadBytes)
+                ChatReactionEventPayload(pb.messageId, pb.emoji, pb.userId, pb.add)
+            }
+
+            MessageTypes.CHAT_DELETE -> {
+                val pb = Listentogether.ChatDeletePayload.parseFrom(payloadBytes)
+                ChatDeletePayload(pb.messageId)
+            }
+
+            MessageTypes.CHAT_DELETED -> {
+                val pb = Listentogether.ChatDeletedPayload.parseFrom(payloadBytes)
+                ChatDeletedPayload(pb.messageId, pb.deletedBy)
+            }
+
+            MessageTypes.CHAT_MUTE -> {
+                val pb = Listentogether.ChatMutePayload.parseFrom(payloadBytes)
+                ChatMutePayload(pb.userId, pb.muted)
+            }
+
+            MessageTypes.CHAT_TOGGLE -> {
+                val pb = Listentogether.ChatTogglePayload.parseFrom(payloadBytes)
+                ChatTogglePayload(pb.enabled)
+            }
+
+            MessageTypes.CHAT_MODERATION -> {
+                val pb = Listentogether.ChatModerationPayload.parseFrom(payloadBytes)
+                ChatModerationPayload(pb.chatEnabled, pb.mutedUserIdsList, pb.targetUserId, pb.muted, pb.byUserId)
+            }
+
+            MessageTypes.FLOATING_REACTION -> {
+                val pb = Listentogether.FloatingReactionPayload.parseFrom(payloadBytes)
+                FloatingReactionPayload(pb.emoji, pb.trackId)
+            }
+
+            MessageTypes.FLOATING_REACTION_EVENT -> {
+                val pb = Listentogether.FloatingReactionEventPayload.parseFrom(payloadBytes)
+                FloatingReactionEventPayload(pb.emoji, pb.userId, pb.username, pb.trackId, pb.timestampMs)
+            }
+
             else -> {
                 throw IllegalArgumentException("Unsupported Listen Together message type: $msgType")
             }
@@ -835,5 +1042,61 @@ class MessageCodec(
             queue = proto.queueList.map { protoToTrackInfo(it) },
             revision = proto.revision,
             queueTitle = proto.queueTitle.takeIf { it.isNotEmpty() },
+        )
+
+    private fun chatMessageToProto(msg: ChatMessagePayload): Listentogether.ChatMessagePayload =
+        Listentogether.ChatMessagePayload
+            .newBuilder()
+            .setMessageId(msg.messageId)
+            .setClientMsgId(msg.clientMsgId)
+            .setUserId(msg.userId)
+            .setUsername(msg.username)
+            .setTimestampMs(msg.timestampMs)
+            .setText(msg.text)
+            .setReplyToId(msg.replyToId)
+            .setMediaId(msg.mediaId)
+            .setMediaUrl(msg.mediaUrl)
+            .setMediaMime(msg.mediaMime)
+            .setMediaWidth(msg.mediaWidth)
+            .setMediaHeight(msg.mediaHeight)
+            .setMediaKind(msg.mediaKind)
+            .setGifUrl(msg.gifUrl)
+            .setTrackId(msg.trackId)
+            .setTrackTitle(msg.trackTitle)
+            .setTrackPositionMs(msg.trackPositionMs)
+            .addAllReactions(
+                msg.reactions.map {
+                    Listentogether.ChatReactionEntry
+                        .newBuilder()
+                        .setEmoji(it.emoji)
+                        .addAllUserIds(it.userIds)
+                        .build()
+                },
+            ).setDeleted(msg.deleted)
+            .setIsSystem(msg.isSystem)
+            .build()
+
+    private fun protoToChatMessage(pb: Listentogether.ChatMessagePayload): ChatMessagePayload =
+        ChatMessagePayload(
+            messageId = pb.messageId,
+            clientMsgId = pb.clientMsgId,
+            userId = pb.userId,
+            username = pb.username,
+            timestampMs = pb.timestampMs,
+            text = pb.text,
+            replyToId = pb.replyToId,
+            mediaId = pb.mediaId,
+            mediaUrl = pb.mediaUrl,
+            mediaMime = pb.mediaMime,
+            mediaWidth = pb.mediaWidth,
+            mediaHeight = pb.mediaHeight,
+            mediaKind = pb.mediaKind,
+            gifUrl = pb.gifUrl,
+            trackId = pb.trackId,
+            trackTitle = pb.trackTitle,
+            trackPositionMs = pb.trackPositionMs,
+            reactions = pb.reactionsList.map { ChatReactionEntry(it.emoji, it.userIdsList) },
+            deleted = pb.deleted,
+            isSystem = pb.isSystem,
         )
 }

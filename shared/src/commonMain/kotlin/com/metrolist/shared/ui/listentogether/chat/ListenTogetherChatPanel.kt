@@ -1,0 +1,1027 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
+
+package com.metrolist.shared.ui.listentogether.chat
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.metroroom_chat_deleted
+import com.metrolist.shared.generated.resources.metroroom_chat_disabled_banner
+import com.metrolist.shared.generated.resources.metroroom_chat_empty
+import com.metrolist.shared.generated.resources.metroroom_chat_gif_label
+import com.metrolist.shared.generated.resources.metroroom_chat_gif_search_hint
+import com.metrolist.shared.generated.resources.metroroom_chat_gif_title
+import com.metrolist.shared.generated.resources.metroroom_chat_input_hint
+import com.metrolist.shared.generated.resources.metroroom_chat_media_audio
+import com.metrolist.shared.generated.resources.metroroom_chat_media_video
+import com.metrolist.shared.generated.resources.metroroom_chat_mute_user
+import com.metrolist.shared.generated.resources.metroroom_chat_muted_banner
+import com.metrolist.shared.generated.resources.metroroom_chat_reply
+import com.metrolist.shared.generated.resources.metroroom_chat_send
+import com.metrolist.shared.generated.resources.metroroom_chat_share_timestamp
+import com.metrolist.shared.generated.resources.metroroom_chat_tab
+import com.metrolist.shared.generated.resources.metroroom_chat_tab_room
+import com.metrolist.shared.generated.resources.metroroom_chat_toggle_off
+import com.metrolist.shared.generated.resources.metroroom_chat_toggle_on
+import com.metrolist.shared.generated.resources.metroroom_chat_unmute_user
+import com.metrolist.shared.generated.resources.metroroom_chat_upload_error
+import com.metrolist.shared.generated.resources.metroroom_chat_uploading
+import com.metrolist.shared.generated.resources.metroroom_chat_wipe_notice
+import com.metrolist.shared.generated.resources.remove
+import com.metrolist.shared.listentogether.chat.ChatController
+import com.metrolist.shared.listentogether.chat.ChatMessage
+import com.metrolist.shared.listentogether.chat.FloatingReactionItem
+import com.metrolist.shared.listentogether.chat.GifSearchItem
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
+
+@Composable
+fun RoomChatToggleBar(
+    chatSelected: Boolean,
+    unreadCount: Int,
+    onSelectRoom: () -> Unit,
+    onSelectChat: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(50))
+                .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        TogglePill(
+            selected = !chatSelected,
+            label = stringResource(Res.string.metroroom_chat_tab_room),
+            badgeCount = 0,
+            onClick = onSelectRoom,
+            modifier = Modifier.weight(1f),
+        )
+        TogglePill(
+            selected = chatSelected,
+            label = stringResource(Res.string.metroroom_chat_tab),
+            badgeCount = unreadCount,
+            onClick = onSelectChat,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun TogglePill(
+    selected: Boolean,
+    label: String,
+    badgeCount: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val bg = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val fg = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(
+        modifier = modifier.clip(RoundedCornerShape(50)).clickable(onClick = onClick),
+        color = bg,
+        shape = RoundedCornerShape(50),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                color = fg,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            )
+            if (badgeCount > 0 && !selected) {
+                Spacer(Modifier.width(6.dp))
+                Badge(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Text(if (badgeCount > 99) "99+" else badgeCount.toString())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ListenTogetherChatPanel(
+    chatController: ChatController,
+    currentUserId: String,
+    isHost: Boolean,
+    currentTrackId: String?,
+    currentTrackTitle: String?,
+    currentTrackPositionMs: Long,
+    bottomInset: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val chatState by chatController.state.collectAsState()
+    val listState = rememberLazyListState()
+    var inputText by remember { mutableStateOf("") }
+    var replyTarget by remember { mutableStateOf<ChatMessage?>(null) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
+    var showGifPicker by remember { mutableStateOf(false) }
+    var reactingMessageId by remember { mutableStateOf<String?>(null) }
+
+    val canSend = chatState.chatEnabled || isHost
+    val isMuted = chatState.isUserMuted(currentUserId) && !isHost
+    val inputBlocked = !canSend || isMuted
+
+    val pickMedia =
+        rememberChatMediaPicker { picked ->
+            if (picked != null) {
+                chatController.uploadAndSendMedia(
+                    bytes = picked.bytes,
+                    mimeType = picked.mimeType,
+                    caption = inputText,
+                    replyToId = replyTarget?.messageId.orEmpty(),
+                )
+                inputText = ""
+                replyTarget = null
+            }
+        }
+
+    LaunchedEffect(chatState.messages.size) {
+        if (chatState.messages.isNotEmpty()) {
+            listState.animateScrollToItem(chatState.messages.lastIndex)
+        }
+    }
+
+    val messageLookup = remember(chatState.messages) { chatState.messages.associateBy(ChatMessage::messageId) }
+
+    Column(
+        modifier = modifier.fillMaxSize().imePadding(),
+    ) {
+        // Subtle ephemeral privacy & host chat toggle strip.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = stringResource(Res.string.metroroom_chat_wipe_notice),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (isHost) {
+                TextButton(
+                    onClick = { chatController.setChatEnabled(!chatState.chatEnabled) },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                ) {
+                    Text(
+                        text =
+                            if (chatState.chatEnabled) {
+                                stringResource(Res.string.metroroom_chat_toggle_off)
+                            } else {
+                                stringResource(Res.string.metroroom_chat_toggle_on)
+                            },
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+        }
+
+        // Quick floating song reaction strip.
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            EmojiCatalog.quickReactions.forEach { emoji ->
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { chatController.sendFloatingReaction(emoji, currentTrackId.orEmpty()) },
+                ) {
+                    Text(
+                        text = emoji,
+                        fontSize = 18.sp,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        }
+
+        if (chatState.uploadingMedia) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            Text(
+                text = stringResource(Res.string.metroroom_chat_uploading),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
+        if (chatState.uploadError != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(Res.string.metroroom_chat_upload_error),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                IconButton(onClick = chatController::clearUploadError, modifier = Modifier.size(24.dp)) {
+                    Icon(MetrolistIcons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+
+        // Message feed.
+        if (chatState.messages.isEmpty()) {
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(Res.string.metroroom_chat_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(chatState.messages, key = ChatMessage::messageId) { msg ->
+                    ChatMessageBubble(
+                        message = msg,
+                        replyPreview = messageLookup[msg.replyToId],
+                        isMine = msg.userId == currentUserId,
+                        isHost = isHost,
+                        isSenderMuted = chatState.isUserMuted(msg.userId),
+                        currentUserId = currentUserId,
+                        mediaUrlResolver = chatController::resolveMediaUrl,
+                        onReply = { replyTarget = msg },
+                        onReact = { emoji -> chatController.toggleReaction(msg.messageId, emoji, currentUserId) },
+                        onOpenReactionPicker = { reactingMessageId = msg.messageId },
+                        onDelete = { chatController.deleteMessage(msg.messageId) },
+                        onToggleMute = { chatController.setUserMuted(msg.userId, !chatState.isUserMuted(msg.userId)) },
+                    )
+                }
+            }
+        }
+
+        // Moderation status banners.
+        if (!chatState.chatEnabled && !isHost) {
+            StatusBanner(stringResource(Res.string.metroroom_chat_disabled_banner))
+        } else if (isMuted) {
+            StatusBanner(stringResource(Res.string.metroroom_chat_muted_banner))
+        }
+
+        // Reply preview bar.
+        AnimatedVisibility(visible = replyTarget != null, enter = fadeIn(), exit = fadeOut()) {
+            replyTarget?.let { target ->
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = target.username,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = target.text.ifBlank { target.mediaKind },
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        IconButton(onClick = { replyTarget = null }, modifier = Modifier.size(28.dp)) {
+                            Icon(MetrolistIcons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Inline emoji picker drawer.
+        AnimatedVisibility(visible = showEmojiPicker) {
+            EmojiPickerDrawer(
+                onSelectEmoji = { emoji ->
+                    val target = reactingMessageId
+                    if (target != null) {
+                        chatController.toggleReaction(target, emoji, currentUserId)
+                        reactingMessageId = null
+                        showEmojiPicker = false
+                    } else {
+                        inputText += emoji
+                    }
+                },
+                onClose = {
+                    showEmojiPicker = false
+                    reactingMessageId = null
+                },
+            )
+        }
+
+        // Composer bar.
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(28.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp + bottomInset),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(
+                    onClick = {
+                        reactingMessageId = null
+                        showEmojiPicker = !showEmojiPicker
+                    },
+                    enabled = !inputBlocked,
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Text("😊", fontSize = 18.sp)
+                }
+                if (chatState.gifsEnabled) {
+                    TextButton(
+                        onClick = { showGifPicker = true },
+                        enabled = !inputBlocked,
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                    ) {
+                        Text(
+                            stringResource(Res.string.metroroom_chat_gif_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+                if (chatState.mediaSupported) {
+                    IconButton(
+                        onClick = pickMedia,
+                        enabled = !inputBlocked && !chatState.uploadingMedia,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(MetrolistIcons.Outlined.Image, contentDescription = null, modifier = Modifier.size(20.dp))
+                    }
+                }
+                if (!currentTrackId.isNullOrBlank()) {
+                    IconButton(
+                        onClick = {
+                            chatController.sendText(
+                                text = inputText,
+                                replyToId = replyTarget?.messageId.orEmpty(),
+                                trackId = currentTrackId,
+                                trackTitle = currentTrackTitle.orEmpty(),
+                                trackPositionMs = currentTrackPositionMs,
+                            )
+                            inputText = ""
+                            replyTarget = null
+                        },
+                        enabled = !inputBlocked,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            MetrolistIcons.Outlined.MusicNote,
+                            contentDescription = stringResource(Res.string.metroroom_chat_share_timestamp),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                Box(modifier = Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 8.dp)) {
+                    if (inputText.isEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.metroroom_chat_input_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    BasicTextField(
+                        value = inputText,
+                        onValueChange = { if (it.length <= 500) inputText = it },
+                        enabled = !inputBlocked,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        maxLines = 4,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions =
+                            KeyboardActions(
+                                onSend = {
+                                    if (inputText.isNotBlank() && !inputBlocked) {
+                                        chatController.sendText(inputText, replyTarget?.messageId.orEmpty())
+                                        inputText = ""
+                                        replyTarget = null
+                                        showEmojiPicker = false
+                                    }
+                                },
+                            ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        chatController.sendText(inputText, replyTarget?.messageId.orEmpty())
+                        inputText = ""
+                        replyTarget = null
+                        showEmojiPicker = false
+                    },
+                    enabled = inputText.isNotBlank() && !inputBlocked,
+                    shapes = IconButtonDefaults.shapes(),
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(
+                        MetrolistIcons.AutoMirrored.Outlined.ArrowForward,
+                        contentDescription = stringResource(Res.string.metroroom_chat_send),
+                    )
+                }
+            }
+        }
+    }
+
+    if (showGifPicker) {
+        GifPickerDialog(
+            search = chatController::searchGifs,
+            onSelect = { gif ->
+                chatController.sendGif(gif, replyTarget?.messageId.orEmpty())
+                replyTarget = null
+                showGifPicker = false
+            },
+            onDismiss = { showGifPicker = false },
+        )
+    }
+
+    // Keep reaction picker synchronized with inline emoji drawer.
+    LaunchedEffect(reactingMessageId) {
+        if (reactingMessageId != null) {
+            showEmojiPicker = true
+        }
+    }
+}
+
+@Composable
+private fun StatusBanner(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun ChatMessageBubble(
+    message: ChatMessage,
+    replyPreview: ChatMessage?,
+    isMine: Boolean,
+    isHost: Boolean,
+    isSenderMuted: Boolean,
+    currentUserId: String,
+    mediaUrlResolver: (String) -> String,
+    onReply: () -> Unit,
+    onReact: (String) -> Unit,
+    onOpenReactionPicker: () -> Unit,
+    onDelete: () -> Unit,
+    onToggleMute: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val alignment = if (isMine) Alignment.End else Alignment.Start
+    val bubbleColor =
+        when {
+            message.deleted -> MaterialTheme.colorScheme.surfaceContainerLow
+            isMine -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        }
+    val textColor =
+        when {
+            message.deleted -> MaterialTheme.colorScheme.onSurfaceVariant
+            isMine -> MaterialTheme.colorScheme.onPrimaryContainer
+            else -> MaterialTheme.colorScheme.onSurface
+        }
+
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = alignment) {
+        Box {
+            Surface(
+                color = bubbleColor,
+                shape =
+                    RoundedCornerShape(
+                        topStart = 18.dp,
+                        topEnd = 18.dp,
+                        bottomStart = if (isMine) 18.dp else 4.dp,
+                        bottomEnd = if (isMine) 4.dp else 18.dp,
+                    ),
+                modifier =
+                    Modifier
+                        .widthIn(max = 310.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .combinedClickable(
+                            onClick = { if (!message.deleted) menuOpen = true },
+                            onLongClick = { if (!message.deleted) menuOpen = true },
+                        ),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    if (!isMine && message.username.isNotBlank()) {
+                        Text(
+                            text = message.username,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    if (replyPreview != null && !message.deleted) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        ) {
+                            Text(
+                                text = "${replyPreview.username}: ${replyPreview.text.ifBlank { replyPreview.mediaKind }}",
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    if (message.deleted) {
+                        Text(
+                            text = stringResource(Res.string.metroroom_chat_deleted),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontStyle = FontStyle.Italic,
+                            color = textColor,
+                        )
+                    } else {
+                        if (message.hasTrackStamp) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.padding(bottom = if (message.text.isNotBlank()) 4.dp else 0.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        MetrolistIcons.Outlined.MusicNote,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    )
+                                    Text(
+                                        text = "${message.trackTitle} • ${formatTimestamp(message.trackPositionMs)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        if (message.hasMedia) {
+                            val targetUrl =
+                                if (message.gifUrl.isNotBlank()) {
+                                    message.gifUrl
+                                } else {
+                                    mediaUrlResolver(message.mediaUrl)
+                                }
+                            if (message.mediaKind == "video" || message.mediaKind == "audio") {
+                                Row(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                                            .padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Icon(
+                                        if (message.mediaKind == "audio") MetrolistIcons.Outlined.MusicNote else MetrolistIcons.Outlined.PlayArrow,
+                                        contentDescription = null,
+                                    )
+                                    Text(
+                                        text =
+                                            if (message.mediaKind == "audio") {
+                                                stringResource(Res.string.metroroom_chat_media_audio)
+                                            } else {
+                                                stringResource(Res.string.metroroom_chat_media_video)
+                                            },
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            } else if (targetUrl.isNotBlank()) {
+                                val ratio =
+                                    if (message.mediaWidth > 0 && message.mediaHeight > 0) {
+                                        (message.mediaWidth.toFloat() / message.mediaHeight.toFloat()).coerceIn(0.6f, 2.2f)
+                                    } else {
+                                        1.33f
+                                    }
+                                val context = LocalPlatformContext.current
+                                // Memory-only caching for ephemeral room media so files don't linger on disk.
+                                val request =
+                                    remember(targetUrl, message.gifUrl.isBlank()) {
+                                        ImageRequest
+                                            .Builder(context)
+                                            .data(targetUrl)
+                                            .apply {
+                                                if (message.gifUrl.isBlank()) {
+                                                    diskCachePolicy(CachePolicy.DISABLED)
+                                                }
+                                            }.build()
+                                    }
+                                AsyncImage(
+                                    model = request,
+                                    contentDescription = message.mediaKind,
+                                    contentScale = ContentScale.Crop,
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(ratio)
+                                            .heightIn(max = 220.dp)
+                                            .clip(RoundedCornerShape(12.dp)),
+                                )
+                            }
+                            if (message.text.isNotBlank()) Spacer(Modifier.height(4.dp))
+                        }
+                        if (message.text.isNotBlank()) {
+                            Text(
+                                text = message.text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = textColor,
+                            )
+                        }
+                    }
+                }
+            }
+
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    EmojiCatalog.quickReactions.forEach { emoji ->
+                        Text(
+                            text = emoji,
+                            fontSize = 18.sp,
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        onReact(emoji)
+                                        menuOpen = false
+                                    }.padding(4.dp),
+                        )
+                    }
+                    Text(
+                        text = "+",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier =
+                            Modifier
+                                .clip(CircleShape)
+                                .clickable {
+                                    menuOpen = false
+                                    onOpenReactionPicker()
+                                }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.metroroom_chat_reply)) },
+                    onClick = {
+                        menuOpen = false
+                        onReply()
+                    },
+                )
+                if (isMine || isHost) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.remove)) },
+                        leadingIcon = { Icon(MetrolistIcons.Outlined.Delete, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            onDelete()
+                        },
+                    )
+                }
+                if (isHost && !isMine && message.userId.isNotBlank()) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (isSenderMuted) {
+                                    stringResource(Res.string.metroroom_chat_unmute_user)
+                                } else {
+                                    stringResource(Res.string.metroroom_chat_mute_user)
+                                },
+                            )
+                        },
+                        leadingIcon = { Icon(MetrolistIcons.AutoMirrored.Outlined.VolumeOff, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            onToggleMute()
+                        },
+                    )
+                }
+            }
+        }
+
+        if (message.reactions.isNotEmpty() && !message.deleted) {
+            Row(
+                modifier = Modifier.padding(top = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                message.reactions.forEach { reaction ->
+                    val reactedByMe = currentUserId in reaction.userIds
+                    Surface(
+                        color = if (reactedByMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onReact(reaction.emoji) },
+                    ) {
+                        Text(
+                            text = "${reaction.emoji} ${reaction.userIds.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmojiPickerDrawer(
+    onSelectEmoji: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    var selectedCategory by remember { mutableStateOf(0) }
+    val (_, emojis) = EmojiCatalog.categories[selectedCategory]
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        modifier = Modifier.fillMaxWidth().height(210.dp),
+    ) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    EmojiCatalog.categories.forEachIndexed { idx, (label, _) ->
+                        FilterChip(
+                            selected = idx == selectedCategory,
+                            onClick = { selectedCategory = idx },
+                            label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+                IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                    Icon(MetrolistIcons.Outlined.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 40.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(emojis) { emoji ->
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .clickable { onSelectEmoji(emoji) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(emoji, fontSize = 22.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GifPickerDialog(
+    search: suspend (String) -> List<GifSearchItem>,
+    onSelect: (GifSearchItem) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<GifSearchItem>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(query) {
+        loading = true
+        if (query.isNotBlank()) delay(300)
+        results = search(query)
+        loading = false
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.metroroom_chat_gif_title)) },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth().height(340.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(Res.string.metroroom_chat_gif_search_hint)) },
+                    leadingIcon = { Icon(MetrolistIcons.Outlined.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (loading) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(results, key = { it.id.ifBlank { it.url } }) { gif ->
+                        AsyncImage(
+                            model = gif.previewUrl,
+                            contentDescription = gif.title,
+                            contentScale = ContentScale.Crop,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1.3f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { onSelect(gif) },
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+fun FloatingReactionsOverlay(
+    reactions: List<FloatingReactionItem>,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        reactions.forEachIndexed { index, item ->
+            FloatingEmojiBubble(
+                item = item,
+                laneOffset = ((index % 5) - 2) * 36,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 96.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun FloatingEmojiBubble(
+    item: FloatingReactionItem,
+    laneOffset: Int,
+    modifier: Modifier = Modifier,
+) {
+    val progress = remember(item.id) { Animatable(0f) }
+    LaunchedEffect(item.id) {
+        progress.animateTo(1f, animationSpec = tween(durationMillis = 2_400, easing = FastOutSlowInEasing))
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+            modifier
+                .offset {
+                    IntOffset(
+                        x = laneOffset,
+                        y = (-progress.value * 260f).roundToInt(),
+                    )
+                }.alpha((1f - progress.value).coerceIn(0f, 1f)),
+    ) {
+        Text(text = item.emoji, fontSize = 30.sp)
+        if (item.username.isNotBlank()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f), shape = RoundedCornerShape(50)) {
+                Text(
+                    text = item.username,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun formatTimestamp(ms: Long): String {
+    val totalSec = (ms / 1000L).coerceAtLeast(0L)
+    val min = totalSec / 60L
+    val sec = totalSec % 60L
+    return "$min:${sec.toString().padStart(2, '0')}"
+}

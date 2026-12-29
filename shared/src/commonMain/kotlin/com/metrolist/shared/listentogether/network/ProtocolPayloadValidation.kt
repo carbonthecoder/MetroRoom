@@ -62,6 +62,18 @@ internal fun payloadMatchesMessageType(
         MessageTypes.ACK -> payload == null
         MessageTypes.SERVER_RESTARTING -> payload is ServerRestartingPayload
         MessageTypes.SUGGESTION_SUBMITTED -> payload is SuggestionSubmittedPayload
+        MessageTypes.CHAT_SEND -> payload is ChatSendPayload
+        MessageTypes.CHAT_MESSAGE -> payload is ChatMessagePayload
+        MessageTypes.CHAT_HISTORY -> payload is ChatHistoryPayload
+        MessageTypes.CHAT_REACT -> payload is ChatReactPayload
+        MessageTypes.CHAT_REACTION_EVENT -> payload is ChatReactionEventPayload
+        MessageTypes.CHAT_DELETE -> payload is ChatDeletePayload
+        MessageTypes.CHAT_DELETED -> payload is ChatDeletedPayload
+        MessageTypes.CHAT_MUTE -> payload is ChatMutePayload
+        MessageTypes.CHAT_TOGGLE -> payload is ChatTogglePayload
+        MessageTypes.CHAT_MODERATION -> payload is ChatModerationPayload
+        MessageTypes.FLOATING_REACTION -> payload is FloatingReactionPayload
+        MessageTypes.FLOATING_REACTION_EVENT -> payload is FloatingReactionEventPayload
         else -> false
     }
 
@@ -107,6 +119,18 @@ internal val knownMessageTypes =
         MessageTypes.ACK,
         MessageTypes.SERVER_RESTARTING,
         MessageTypes.SUGGESTION_SUBMITTED,
+        MessageTypes.CHAT_SEND,
+        MessageTypes.CHAT_MESSAGE,
+        MessageTypes.CHAT_HISTORY,
+        MessageTypes.CHAT_REACT,
+        MessageTypes.CHAT_REACTION_EVENT,
+        MessageTypes.CHAT_DELETE,
+        MessageTypes.CHAT_DELETED,
+        MessageTypes.CHAT_MUTE,
+        MessageTypes.CHAT_TOGGLE,
+        MessageTypes.CHAT_MODERATION,
+        MessageTypes.FLOATING_REACTION,
+        MessageTypes.FLOATING_REACTION_EVENT,
     )
 
 internal val payloadlessMessageTypes = setOf(MessageTypes.LEAVE_ROOM, MessageTypes.REQUEST_SYNC, MessageTypes.ACK)

@@ -10,6 +10,14 @@ import com.metrolist.shared.listentogether.network.ApproveSuggestionPayload
 import com.metrolist.shared.listentogether.network.BufferCompletePayload
 import com.metrolist.shared.listentogether.network.BufferReadyPayload
 import com.metrolist.shared.listentogether.network.BufferWaitPayload
+import com.metrolist.shared.listentogether.chat.ChatController
+import com.metrolist.shared.listentogether.network.ChatDeletedPayload
+import com.metrolist.shared.listentogether.network.ChatHistoryPayload
+import com.metrolist.shared.listentogether.network.ChatMessagePayload
+import com.metrolist.shared.listentogether.network.ChatModerationPayload
+import com.metrolist.shared.listentogether.network.ChatReactionEventPayload
+import com.metrolist.shared.listentogether.network.FloatingReactionEventPayload
+import com.metrolist.shared.metroroom.MetroRoomConfig
 import com.metrolist.shared.listentogether.network.ClientCapabilities
 import com.metrolist.shared.listentogether.network.CreateRoomPayload
 import com.metrolist.shared.listentogether.network.ErrorPayload
@@ -161,7 +169,7 @@ class ListenTogetherManager(
     )
 
     private companion object {
-        const val DEFAULT_SERVER_URL = "wss://metroserverx.meowery.eu/ws"
+        const val DEFAULT_SERVER_URL = MetroRoomConfig.DEFAULT_SERVER_URL
         const val MAX_RECONNECT_ATTEMPTS = 15
         const val MAX_LOG_ENTRIES = 500
         const val OUTGOING_CAPACITY = 64
@@ -305,6 +313,17 @@ class ListenTogetherManager(
     val events: SharedFlow<ListenTogetherEvent> = _events.asSharedFlow()
     private val _servers = MutableStateFlow(buildServers())
     val servers: StateFlow<List<ListenTogetherServer>> = _servers.asStateFlow()
+
+    val chat: ChatController =
+        ChatController(
+            scope = scope,
+            httpClientProvider = httpClientProvider,
+            serverUrlProvider = { _serverUrl.value },
+            sendPacket = { type, payload -> scope.launch { send(type, payload) } },
+            wallClockMs = wallClockMs,
+        )
+
+    fun currentPlaybackPositionMs(): Long = playback.currentPositionMs()
 
     val isGuestPlaybackLocked: Boolean
         get() = listenTogetherControls(Settings.shared.listenTogetherEnabled, _role.value, _isInRoom.value).playbackLocked
@@ -529,6 +548,7 @@ class ListenTogetherManager(
                     }
                     codec.compressionEnabled = serverCapabilities.supportsCompression
                     serverFeatures = serverCapabilities.features.toSet()
+                    chat.onServerFeatures(serverCapabilities.features)
                     socket = session
                     reconnectJob?.cancel()
                     reconnectJob = null
@@ -1543,6 +1563,30 @@ class ListenTogetherManager(
                     }
                     _pendingSuggestions.value = _pendingSuggestions.value.filterNot { it.id == payload.suggestionId }
                 }
+            }
+
+            MessageTypes.CHAT_HISTORY -> {
+                (payload as? ChatHistoryPayload)?.let(chat::onHistory)
+            }
+
+            MessageTypes.CHAT_MESSAGE -> {
+                (payload as? ChatMessagePayload)?.let(chat::onMessage)
+            }
+
+            MessageTypes.CHAT_REACTION_EVENT -> {
+                (payload as? ChatReactionEventPayload)?.let(chat::onReactionEvent)
+            }
+
+            MessageTypes.CHAT_DELETED -> {
+                (payload as? ChatDeletedPayload)?.let(chat::onDeleted)
+            }
+
+            MessageTypes.CHAT_MODERATION -> {
+                (payload as? ChatModerationPayload)?.let(chat::onModeration)
+            }
+
+            MessageTypes.FLOATING_REACTION_EVENT -> {
+                (payload as? FloatingReactionEventPayload)?.let(chat::onFloatingReaction)
             }
 
             MessageTypes.KICKED -> {
@@ -2589,6 +2633,7 @@ class ListenTogetherManager(
         }
         _failedRoomTrack.value = null
         _pendingQueueImport.value = null
+        chat.reset()
         reconnectAttempts = 0
         sessionReconnectRejected = false
         resetHostObservation()

@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
-    <string name="app_name_debug" translatable="false">Metrolist Debug</string>
+    <string name="app_name" translatable="false">MetroRoom</string>
+    <string name="app_name_debug" translatable="false">MetroRoom Debug</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -6325,4 +6325,27 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <!-- MetroRoom Listen Together Chat -->
+    <string name="metroroom_chat_tab_room">Room</string>
+    <string name="metroroom_chat_tab">Chat</string>
+    <string name="metroroom_chat_empty">No messages yet. Say hi or drop a reaction!</string>
+    <string name="metroroom_chat_wipe_notice">Chat &amp; media auto-delete when room closes</string>
+    <string name="metroroom_chat_input_hint">Message the room…</string>
+    <string name="metroroom_chat_send">Send</string>
+    <string name="metroroom_chat_reply">Reply</string>
+    <string name="metroroom_chat_deleted">Message deleted</string>
+    <string name="metroroom_chat_gif_label">GIF</string>
+    <string name="metroroom_chat_gif_title">Pick a GIF</string>
+    <string name="metroroom_chat_gif_search_hint">Search GIFs…</string>
+    <string name="metroroom_chat_share_timestamp">Share current song time</string>
+    <string name="metroroom_chat_uploading">Uploading ephemeral media…</string>
+    <string name="metroroom_chat_upload_error">Upload failed (max 10 MB, JPG/PNG/GIF/WebP/MP4/WebM/OGG/M4A)</string>
+    <string name="metroroom_chat_media_video">Video clip (temporary)</string>
+    <string name="metroroom_chat_media_audio">Audio clip (temporary)</string>
+    <string name="metroroom_chat_mute_user">Mute in chat</string>
+    <string name="metroroom_chat_unmute_user">Unmute in chat</string>
+    <string name="metroroom_chat_toggle_off">Disable chat</string>
+    <string name="metroroom_chat_toggle_on">Enable chat</string>
+    <string name="metroroom_chat_disabled_banner">The host disabled chat for this room.</string>
+    <string name="metroroom_chat_muted_banner">You are muted in this room\'s chat.</string>
 </resources>
