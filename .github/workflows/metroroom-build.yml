@@ -45,7 +45,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          find androidApp/build/outputs/apk -name "*.apk" -exec cp {} out/ \;
+          mapfile -t apks < <(find androidApp/build/outputs/apk -name "*.apk" | sort)
+          if [[ "${#apks[@]}" -eq 1 ]]; then
+            cp "${apks[0]}" out/metroroom-android.apk
+          else
+            cp "${apks[@]}" out/
+          fi
           ls -lh out/
 
       - name: Upload Android APK artifact
