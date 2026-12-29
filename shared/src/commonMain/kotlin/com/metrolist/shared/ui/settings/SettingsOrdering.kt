@@ -54,6 +54,8 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
             when (page to group.id) {
                 SettingsPageId.APPEARANCE to "theme" -> {
                     listOf(
+                        "auxThemePresets",
+                        "auxAmbientGlow",
                         "themeMode",
                         "matugen",
                         "materialYou",

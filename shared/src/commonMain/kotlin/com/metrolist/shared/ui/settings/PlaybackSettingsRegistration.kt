@@ -26,6 +26,7 @@ import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.mixingTitle
+import com.metrolist.shared.ui.equalizer.SpatialAudioSection
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.formatPlaybackPitch
 import com.metrolist.shared.utils.formatPlaybackSpeed
@@ -77,6 +78,15 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         icon = MetrolistIcons.Outlined.PlayArrow,
         tone = SettingsTone.ROSE,
     ) {
+        group("spatialFx", "Spatial & Bass FX") {
+            custom(
+                id = "auxSpatialAudioFx",
+                title = "Spatial & Bass FX",
+                description = "Mood presets (Slowed + Reverb, Nightcore), Bass Boost, Reverb & 8D Audio",
+            ) {
+                SpatialAudioSection()
+            }
+        }
         group("cast", stringResource(Res.string.settings_cast_title)) {
             switch(
                 id = "castEnabled",

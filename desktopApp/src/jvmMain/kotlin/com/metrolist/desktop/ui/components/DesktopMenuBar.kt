@@ -725,6 +725,15 @@ fun FrameWindowScope.DesktopMenuBar(
             )
             Separator()
             Item(
+                text = "Check for Aux Updates",
+                onClick = {
+                    try {
+                        Desktop.getDesktop().browse(URI("https://github.com/carbonthecoder/MetroRoom/releases/latest"))
+                    } catch (_: Exception) {
+                    }
+                },
+            )
+            Item(
                 text = stringResource(Res.string.menu_report_issue),
                 onClick = {
                     try {

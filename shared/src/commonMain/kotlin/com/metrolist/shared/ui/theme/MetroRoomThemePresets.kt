@@ -108,9 +108,14 @@ object MetroRoomThemes {
     ): ColorScheme =
         scheme.copy(
             primary = preset.primary,
+            onPrimary = Color(0xFF041016),
+            primaryContainer = preset.primary.copy(alpha = 0.24f),
+            onPrimaryContainer = preset.primary.copy(alpha = 0.95f),
             secondary = preset.secondary,
-            primaryContainer = preset.primary.copy(alpha = 0.22f),
-            secondaryContainer = preset.secondary.copy(alpha = 0.20f),
+            onSecondary = Color(0xFF140B26),
+            secondaryContainer = preset.secondary.copy(alpha = 0.22f),
+            onSecondaryContainer = preset.secondary.copy(alpha = 0.95f),
+            tertiary = preset.glowEnd,
         )
 }
 

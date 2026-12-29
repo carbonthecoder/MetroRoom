@@ -159,10 +159,10 @@ fun MetrolistTheme(
             ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme, seedColor) {
+        remember(baseColorScheme, pureBlack, darkTheme, seedColor, MetroRoomThemes.selectedPresetId) {
             when {
-                darkTheme && pureBlack -> baseColorScheme.pureBlack()
-                darkTheme && seedColor == DefaultThemeColor -> baseColorScheme.obsidianNeon()
+                darkTheme && pureBlack -> MetroRoomThemes.applyAccent(baseColorScheme.pureBlack())
+                darkTheme && seedColor == DefaultThemeColor -> MetroRoomThemes.applyAccent(baseColorScheme.obsidianNeon())
                 else -> baseColorScheme
             }
         }

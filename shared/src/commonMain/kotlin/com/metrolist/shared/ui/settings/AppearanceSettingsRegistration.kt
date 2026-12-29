@@ -38,6 +38,8 @@ import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.MetroRoomThemePresetStrip
+import com.metrolist.shared.ui.theme.MetroRoomThemes
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -132,6 +134,24 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 ) { settings.matugenTheme = it }
             }
             val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
+            custom(
+                id = "auxThemePresets",
+                title = "Aux Theme Preset",
+                description = "Switch neon accent and glow palette across the entire app",
+            ) {
+                MetroRoomThemePresetStrip(
+                    onSelect = { preset -> settings.metroRoomThemePreset = preset.id },
+                )
+            }
+            switch(
+                id = "auxAmbientGlow",
+                title = "Ambient Glow",
+                description = "Soft glowing gradient behind Live Rooms and player cards",
+                checked = settings.ambientPlayerGlowEnabled,
+            ) {
+                settings.ambientPlayerGlowEnabled = it
+                MetroRoomThemes.setAmbientGlow(it)
+            }
             switch(
                 id = "materialYou",
                 title = stringResource(Res.string.material_you),

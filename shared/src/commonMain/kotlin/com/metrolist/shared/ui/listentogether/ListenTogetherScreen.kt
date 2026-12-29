@@ -250,6 +250,7 @@ import com.metrolist.shared.generated.resources.unblock
 import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.generated.resources.username_to_block
 import com.metrolist.shared.listentogether.ListenTogetherConnectionState
+import com.metrolist.shared.ui.equalizer.AuxSpectrumBar
 import com.metrolist.shared.ui.listentogether.chat.FloatingReactionsOverlay
 import com.metrolist.shared.ui.theme.MetroRoomThemePresetStrip
 import com.metrolist.shared.ui.theme.MetroRoomThemes
@@ -524,6 +525,12 @@ internal fun listenTogetherSettingsPage(
     val username = manager.username.collectAsState().value
     val serverUrl = manager.serverUrl.collectAsState().value
     val servers = manager.servers.collectAsState().value
+    // Ensure both VPS and Cloudflare Worker appear in the quick server picker.
+    val quickServerOptions =
+        listOf(
+            "VPS (Dev)" to com.metrolist.shared.metroroom.MetroRoomConfig.DEFAULT_SERVER_URL,
+            "Cloudflare (Edge)" to com.metrolist.shared.metroroom.MetroRoomConfig.CLOUDFLARE_SERVER_URL,
+        )
     val blockedUsers = manager.blockedUsernames.collectAsState().value
     val autoApproveJoinRequests = manager.autoApproveJoinRequests.collectAsState().value
     val autoApproveSongSuggestions = manager.autoApproveSongSuggestions.collectAsState().value
@@ -560,14 +567,26 @@ internal fun listenTogetherSettingsPage(
             choice(
                 id = "listenTogetherServer",
                 title = stringResource(Res.string.listen_together_server),
-                valueLabel = servers.firstOrNull { it.url == serverUrl }?.let { serverName(it) } ?: serverUrl,
+                valueLabel =
+                    quickServerOptions.firstOrNull { it.second == serverUrl }?.first
+                        ?: servers.firstOrNull { it.url == serverUrl }?.let { serverName(it) }
+                        ?: serverUrl,
                 choices =
-                    servers.map {
-                        SettingsChoice(
-                            it.url,
-                            stringResource(Res.string.listen_together_server_label, serverName(it), stringResource(it.location)),
-                        )
-                    },
+                    (
+                        quickServerOptions.map { (label, url) -> SettingsChoice(url, label) } +
+                            servers
+                                .filter { s -> quickServerOptions.none { it.second == s.url } }
+                                .map {
+                                    SettingsChoice(
+                                        it.url,
+                                        stringResource(
+                                            Res.string.listen_together_server_label,
+                                            serverName(it),
+                                            stringResource(it.location),
+                                        ),
+                                    )
+                                }
+                    ),
                 selectedChoiceId = serverUrl,
                 onChoiceSelected = manager::setServerUrl,
                 description = stringResource(Res.string.settings_room_server_summary),
@@ -1944,6 +1963,10 @@ private fun NowPlayingCard(
                             .background(MaterialTheme.colorScheme.primary),
                 )
             }
+            AuxSpectrumBar(
+                modifier = Modifier.padding(top = 6.dp),
+                height = 24.dp,
+            )
         }
     }
 }

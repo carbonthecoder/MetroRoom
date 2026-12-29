@@ -42,6 +42,7 @@ import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
+import com.metrolist.shared.ui.theme.MetroRoomThemes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.metroRoomMotionScheme
@@ -72,10 +73,10 @@ fun MetrolistTheme(
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme, themeColor, dynamicColor) {
+        remember(baseColorScheme, pureBlack, darkTheme, themeColor, dynamicColor, MetroRoomThemes.selectedPresetId) {
             when {
-                darkTheme && pureBlack -> baseColorScheme.pureBlack()
-                darkTheme && !dynamicColor && themeColor == DefaultThemeColor -> baseColorScheme.obsidianNeon()
+                darkTheme && pureBlack -> MetroRoomThemes.applyAccent(baseColorScheme.pureBlack())
+                darkTheme && !dynamicColor && themeColor == DefaultThemeColor -> MetroRoomThemes.applyAccent(baseColorScheme.obsidianNeon())
                 else -> baseColorScheme
             }
         }
