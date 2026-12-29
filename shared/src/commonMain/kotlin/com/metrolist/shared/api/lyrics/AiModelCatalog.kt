@@ -173,7 +173,7 @@ class AiModelCatalog(
                         timeout { requestTimeoutMillis = 20_000 }
                         if (preset.id == "OpenRouter" || url.contains("openrouter.ai")) {
                             header("HTTP-Referer", "https://github.com/carbonthecoder/MetroRoom")
-                            header("X-Title", "MetroRoom")
+                            header("X-Title", "Aux")
                         }
                         if (apiKey.isNotBlank()) {
                             when (preset.protocol) {

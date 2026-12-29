@@ -923,7 +923,7 @@ class Settings(
     var discordButton1Text by preference("Listen on YouTube Music")
     var discordButton1Url by preference("{song.url}")
     var discordButton2Enabled by preference(true)
-    var discordButton2Text by preference("Visit MetroRoom")
+    var discordButton2Text by preference("Visit Aux")
     var discordButton2Url by preference("https://github.com/carbonthecoder/MetroRoom")
     var discordUsername by preference("")
     var discordName by preference("")

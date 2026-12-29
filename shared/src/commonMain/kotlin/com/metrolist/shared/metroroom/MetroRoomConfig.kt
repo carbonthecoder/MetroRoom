@@ -5,7 +5,7 @@ package com.metrolist.shared.metroroom
  * Keeping these centralized minimizes diff conflicts when merging upstream Metrolist releases.
  */
 object MetroRoomConfig {
-    const val APP_NAME = "MetroRoom"
+    const val APP_NAME = "Aux"
     const val DEFAULT_SERVER_URL = "wss://room.ibrahim.is-cool.dev/ws"
 
     /**
