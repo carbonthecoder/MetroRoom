@@ -1,0 +1,149 @@
+name: Build MetroRoom (Android + Linux + Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: metroroom-android
+          persist-configuration-cache: 'false'
+
+      - name: Build Android APK
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${{ secrets.KEYSTORE_BASE64 }}" && -n "${KEYSTORE_PASSWORD}" ]]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/metroroom.jks"
+            export KEYSTORE_PATH="$RUNNER_TEMP/metroroom.jks"
+            ./gradlew :androidApp:assembleStandardRelease --no-daemon --stacktrace
+          else
+            ./gradlew :androidApp:assembleStandardDebug --no-daemon --stacktrace
+          fi
+
+      - name: Collect APKs
+        shell: bash
+        run: |
+          mkdir -p out
+          find androidApp/build/outputs/apk -name "*.apk" -exec cp {} out/ \;
+          ls -lh out/
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: metroroom-android-apk
+          path: out/*.apk
+
+  linux:
+    name: Linux x64 AppImage
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: linux-x86_64
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: metroroom-linux-x64
+          persist-configuration-cache: 'false'
+
+      - name: Generate installer icons
+        uses: ./.github/actions/generate-icons
+
+      - name: Build Linux AppImage
+        run: ./scripts/build_appimage.sh -Pmetrolist.verifyPackaging=false
+
+      - name: Upload Linux AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: metroroom-linux-x64-appimage
+          path: dist/*.AppImage
+
+  windows:
+    name: Windows x64 App
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: windows-x86_64
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: metroroom-windows-x64
+          persist-configuration-cache: 'false'
+
+      - name: Generate installer icons
+        uses: ./.github/actions/generate-icons
+
+      - name: Build Windows distributable
+        shell: bash
+        run: |
+          ./gradlew :desktopApp:createReleaseDistributable --no-daemon --stacktrace
+          mkdir -p dist
+          ls -la desktopApp/build/compose/binaries/main-release/app/
+
+      - name: Zip Windows app
+        shell: pwsh
+        run: |
+          $appDir = Get-ChildItem -Path "desktopApp/build/compose/binaries/main-release/app" -Directory | Select-Object -First 1
+          Compress-Archive -Path "$($appDir.FullName)\*" -DestinationPath "dist/MetroRoom-Windows-x64.zip" -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: metroroom-windows-x64
+          path: dist/MetroRoom-Windows-x64.zip
+
+  release:
+    needs: [android, linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/metroroom-android-apk/*.apk
+            artifacts/metroroom-linux-x64-appimage/*.AppImage
+            artifacts/metroroom-windows-x64/*.zip
