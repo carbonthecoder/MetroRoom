@@ -307,6 +307,10 @@ internal fun OnboardingScreen(
                         null
                     }
 
+                    OnboardingPage.LOOK_AND_VIBE -> {
+                        null
+                    }
+
                     OnboardingPage.CRASH_REPORTS -> {
                         (
                             {
