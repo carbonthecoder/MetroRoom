@@ -786,7 +786,7 @@ private fun showStartupErrorDialog(
 private suspend fun startupRuntimeAvailable(): Boolean {
     var probe: Path? = null
     return try {
-        probe = Files.createTempFile("metrolist-startup-", ".tmp")
+        probe = Files.createTempFile("aux-startup-", ".tmp")
         Files.write(probe, ByteArray(4096))
         Class.forName("org.sqlite.JDBC")
         DriverManager.getConnection("jdbc:sqlite::memory:").use { }
@@ -795,14 +795,14 @@ private suspend fun startupRuntimeAvailable(): Boolean {
         if (error !is Exception && error !is LinkageError) throw error
         val location = System.getProperty("java.io.tmpdir")
         val message =
-            "Metrolist cannot initialize its native runtime or temporary storage.\n\n" +
+            "Aux cannot initialize its native runtime or temporary storage.\n\n" +
                 "Location: $location\n" +
                 "Error: ${error.message ?: error::class.simpleName}\n\n" +
-                "Free disk space or adjust the temporary directory, then restart Metrolist."
+                "Free disk space or adjust the temporary directory, then restart Aux."
         System.err.println(message)
         error.printStackTrace(System.err)
         withTimeoutOrNull(3_000L) { startup.windowShown.await() }
-        showStartupErrorDialog(message, "Metrolist startup error")
+        showStartupErrorDialog(message, "Aux startup error")
         false
     } finally {
         probe?.let { val _ = runCatching { Files.deleteIfExists(it) } }
@@ -1169,7 +1169,7 @@ private fun runDesktopApp(args: Array<String>) {
     flushDesktopCredentialWarnings()
     startup.trace("settings")
 
-    AppLogger.info("Main", "Metrolist starting up")
+    AppLogger.info("Main", "Aux starting up")
     AppLogger.info("Main", "OS: ${OsUtil.name}")
     val javaVersion = Runtime.version()
     AppLogger.info(

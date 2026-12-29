@@ -8,7 +8,7 @@ export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 
 # Entries the user or another tool created stay alone.
 is_own_entry() {
-    [ -f "$1" ] && grep -qx 'X-Metrolist-AppImage=true' "$1"
+    [ -f "$1" ] && grep -qx 'X-Aux-AppImage=true' "$1"
 }
 
 install_desktop_entry() {
@@ -31,11 +31,11 @@ install_desktop_entry() {
     for directory in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
         [ "${directory%/}" != "${data_home%/}" ] || continue
         if [ -f "$directory/applications/$app_id.desktop" ] ||
-            { [ "$app_id" = com.metrolist.desktop ] && [ -f "$directory/applications/Metrolist.desktop" ]; }; then
+            { [ "$app_id" = dev.aux.desktop ] && [ -f "$directory/applications/Aux.desktop" ]; }; then
             IFS="$old_ifs"
             # A leftover per-user entry of the same name would hide the installed package or Flatpak.
             if is_own_entry "$target"; then rm -f "$target"; fi
-            if [ "$app_id" = com.metrolist.desktop ] && is_own_entry "$legacy"; then rm -f "$legacy"; fi
+            if [ "$app_id" = dev.aux.desktop ] && is_own_entry "$legacy"; then rm -f "$legacy"; fi
             return 0
         fi
     done
@@ -46,14 +46,14 @@ install_desktop_entry() {
 '*|*"$cr"*) return 1 ;;
     esac
     if [ -f "$target" ] && ! is_own_entry "$target"; then return 0; fi
-    if [ "$app_id" = com.metrolist.desktop ] && [ -f "$legacy" ] && ! is_own_entry "$legacy"; then return 0; fi
-    icon="$data_home/icons/hicolor/512x512/apps/Metrolist.png"
+    if [ "$app_id" = dev.aux.desktop ] && [ -f "$legacy" ] && ! is_own_entry "$legacy"; then return 0; fi
+    icon="$data_home/icons/hicolor/512x512/apps/Aux.png"
     mkdir -p "$data_home/applications" "$(dirname "$icon")" || return 1
-    cp "$APPDIR/Metrolist.png" "$icon" || return 1
+    cp "$APPDIR/Aux.png" "$icon" || return 1
     # Desktop entries unescape strings before parsing quoted Exec arguments.
     launcher="$(printf '%s' "$APPIMAGE" | sed -e 's/\\/\\\\\\\\/g' -e 's/["`$]/\\\\&/g' -e 's/%/%%/g')"
     icon="$(printf '%s' "$icon" | sed 's/\\/\\\\/g')"
-    entry="$(mktemp "$data_home/applications/.Metrolist.XXXXXX")" || return 1
+    entry="$(mktemp "$data_home/applications/.Aux.XXXXXX")" || return 1
     if ! {
         while IFS= read -r line || [ -n "$line" ]; do
             case "$line" in
@@ -62,17 +62,17 @@ install_desktop_entry() {
                 *) printf '%s\n' "$line" ;;
             esac
         done < "$source" > "$entry" &&
-            printf '%s\n' 'X-Metrolist-AppImage=true' >> "$entry"
+            printf '%s\n' 'X-Aux-AppImage=true' >> "$entry"
     } || ! chmod 644 "$entry" || ! mv -f "$entry" "$target"; then
         rm -f "$entry"
         return 1
     fi
     # The nightly removes only an entry that starts itself, because the other one belongs to the stable AppImage.
     if is_own_entry "$legacy" &&
-        { [ "$app_id" = com.metrolist.desktop ] || grep -qxF "Exec=env \"$launcher\" %u" "$legacy"; }; then
+        { [ "$app_id" = dev.aux.desktop ] || grep -qxF "Exec=env \"$launcher\" %u" "$legacy"; }; then
         rm -f "$legacy"
     fi
 }
 
-install_desktop_entry || printf '%s\n' 'Metrolist could not install its AppImage desktop entry' >&2
-exec "$APPDIR/bin/Metrolist" "$@"
+install_desktop_entry || printf '%s\n' 'Aux could not install its AppImage desktop entry' >&2
+exec "$APPDIR/bin/Aux" "$@"

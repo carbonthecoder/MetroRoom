@@ -152,6 +152,30 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 settings.ambientPlayerGlowEnabled = it
                 MetroRoomThemes.setAmbientGlow(it)
             }
+            val simpleUiActive =
+                settings.appLayout == AppLayout.FOCUSED &&
+                    settings.playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK &&
+                    settings.sliderStyle == SliderStyle.SLIM
+            switch(
+                id = "auxSimpleMusicUi",
+                title = "Simple Music UI",
+                description = "Clean, uncluttered layout with blurred artwork background and slim progress bar",
+                checked = simpleUiActive,
+            ) { enabled ->
+                if (enabled) {
+                    settings.appLayout = AppLayout.FOCUSED
+                    settings.playerBackgroundStyle = PlayerBackgroundStyle.BLURRED_ARTWORK
+                    settings.sliderStyle = SliderStyle.SLIM
+                    settings.miniPlayerType = MiniPlayerType.MODERN
+                    settings.immersivePlayer = true
+                    settings.ambientPlayerGlowEnabled = true
+                    MetroRoomThemes.setAmbientGlow(true)
+                } else {
+                    settings.appLayout = AppLayout.EXPRESS
+                    settings.playerBackgroundStyle = PlayerBackgroundStyle.SOLID
+                    settings.sliderStyle = SliderStyle.DEFAULT
+                }
+            }
             switch(
                 id = "materialYou",
                 title = stringResource(Res.string.material_you),

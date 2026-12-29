@@ -56,6 +56,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     listOf(
                         "auxThemePresets",
                         "auxAmbientGlow",
+                        "auxSimpleMusicUi",
                         "themeMode",
                         "matugen",
                         "materialYou",

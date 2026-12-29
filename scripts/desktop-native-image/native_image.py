@@ -151,9 +151,9 @@ def windows_resources(work, version, rc=None):
         f'1 24 {quoted(directory / "metrolist.manifest")}',
         '1 VERSIONINFO', f'FILEVERSION {numeric}', f'PRODUCTVERSION {numeric}', 'BEGIN',
         '  BLOCK "StringFileInfo"', '  BEGIN', '    BLOCK "040904B0"', '    BEGIN',
-        '      VALUE "FileDescription", "Metrolist"', f'      VALUE "FileVersion", "{version}"',
-        '      VALUE "InternalName", "Metrolist"', '      VALUE "OriginalFilename", "Metrolist.exe"',
-        '      VALUE "ProductName", "Metrolist"', f'      VALUE "ProductVersion", "{version}"',
+        '      VALUE "FileDescription", "Aux"', f'      VALUE "FileVersion", "{version}"',
+        '      VALUE "InternalName", "Aux"', '      VALUE "OriginalFilename", "Aux.exe"',
+        '      VALUE "ProductName", "Aux"', f'      VALUE "ProductVersion", "{version}"',
         '    END', '  END', '  BLOCK "VarFileInfo"', '  BEGIN', '    VALUE "Translation", 0x0409, 0x04B0', '  END', 'END', '']),
         encoding='utf-8')
     if rc is None:

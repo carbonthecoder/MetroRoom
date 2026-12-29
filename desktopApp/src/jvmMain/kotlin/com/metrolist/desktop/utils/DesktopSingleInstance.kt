@@ -134,8 +134,8 @@ internal class SingleInstanceLock(
 object DesktopSingleInstance {
     private val lock =
         SingleInstanceLock(
-            directory = XdgUtils.getXdgStateHome().toPath().resolve("metroroom"),
-            identifier = "metroroom",
+            directory = XdgUtils.getXdgStateHome().toPath().resolve("aux"),
+            identifier = "aux",
         )
     private val pendingPayloads = ConcurrentLinkedQueue<String>()
 
@@ -157,7 +157,7 @@ object DesktopSingleInstance {
             }
         if (acquired) {
             Runtime.getRuntime().addShutdownHook(
-                thread(start = false, name = "MetrolistInstanceRelease") { release() },
+                thread(start = false, name = "AuxInstanceRelease") { release() },
             )
         }
         return acquired

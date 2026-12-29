@@ -8,14 +8,14 @@ package com.metrolist.shared.utils
 import java.io.File
 
 object XdgUtils {
-    fun getXdgDataHome(): File = portable("data") ?: File(getSystemXdgDataHome(), "metroroom")
+    fun getXdgDataHome(): File = portable("data") ?: File(getSystemXdgDataHome(), "aux")
 
     /** The user's real data home, for desktop integration that must stay visible to the system in portable mode. */
     fun getSystemXdgDataHome(): File = xdgHome("XDG_DATA_HOME", ".local/share")
 
-    fun getXdgCacheHome(): File = portable("cache") ?: File(xdgHome("XDG_CACHE_HOME", ".cache"), "metroroom")
+    fun getXdgCacheHome(): File = portable("cache") ?: File(xdgHome("XDG_CACHE_HOME", ".cache"), "aux")
 
-    fun getXdgStateHome(): File = portable("state") ?: File(getSystemXdgStateHome(), "metroroom")
+    fun getXdgStateHome(): File = portable("state") ?: File(getSystemXdgStateHome(), "aux")
 
     /** The user's real state home, for data that must not live on portable media. */
     fun getSystemXdgStateHome(): File = xdgHome("XDG_STATE_HOME", ".local/state")

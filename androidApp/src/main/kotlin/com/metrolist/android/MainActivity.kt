@@ -152,7 +152,7 @@ class MainActivity : ComponentActivity() {
         val startedAt = SystemClock.elapsedRealtime()
         startupPresentation = StartupPresentation(startedAt)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            Trace.beginAsyncSection("Metrolist.startup.firstFrame", hashCode())
+            Trace.beginAsyncSection("Aux.startup.firstFrame", hashCode())
             startupTraceOpen = true
         }
         var splashReleased = false
@@ -386,7 +386,7 @@ class MainActivity : ComponentActivity() {
 
     private fun endStartupTrace() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && startupTraceOpen) {
-            Trace.endAsyncSection("Metrolist.startup.firstFrame", hashCode())
+            Trace.endAsyncSection("Aux.startup.firstFrame", hashCode())
             startupTraceOpen = false
         }
     }

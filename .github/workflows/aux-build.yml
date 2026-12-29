@@ -1,4 +1,4 @@
-name: Build MetroRoom (Android + Linux + Windows)
+name: Build Aux (Android + Linux + Windows)
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
-          cache-scope: metroroom-android
+          cache-scope: aux-android
           persist-configuration-cache: 'false'
 
       - name: Build Android APK
@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "${{ secrets.KEYSTORE_BASE64 }}" && -n "${KEYSTORE_PASSWORD}" ]]; then
-            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/metroroom.p12"
-            export KEYSTORE_PATH="$RUNNER_TEMP/metroroom.p12"
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/aux-release.p12"
+            export KEYSTORE_PATH="$RUNNER_TEMP/aux-release.p12"
             ./gradlew :androidApp:assembleStandardRelease --no-daemon --stacktrace
           else
             ./gradlew :androidApp:assembleStandardDebug --no-daemon --stacktrace
@@ -47,7 +47,7 @@ jobs:
           mkdir -p out
           mapfile -t apks < <(find androidApp/build/outputs/apk -name "*.apk" | sort)
           if [[ "${#apks[@]}" -eq 1 ]]; then
-            cp "${apks[0]}" out/metroroom-android.apk
+            cp "${apks[0]}" out/aux-android.apk
           else
             cp "${apks[@]}" out/
           fi
@@ -56,7 +56,7 @@ jobs:
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: metroroom-android-apk
+          name: aux-android-apk
           path: out/*.apk
 
   linux:
@@ -77,7 +77,7 @@ jobs:
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
-          cache-scope: metroroom-linux-x64
+          cache-scope: aux-linux-x64
           persist-configuration-cache: 'false'
 
       - name: Generate installer icons
@@ -89,7 +89,7 @@ jobs:
       - name: Upload Linux AppImage artifact
         uses: actions/upload-artifact@v4
         with:
-          name: metroroom-linux-x64-appimage
+          name: aux-linux-x64-appimage
           path: dist/*.AppImage
 
   windows:
@@ -110,7 +110,7 @@ jobs:
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
-          cache-scope: metroroom-windows-x64
+          cache-scope: aux-windows-x64
           persist-configuration-cache: 'false'
 
       - name: Generate installer icons
@@ -127,13 +127,13 @@ jobs:
         shell: pwsh
         run: |
           $appDir = Get-ChildItem -Path "desktopApp/build/compose/binaries/main-release/app" -Directory | Select-Object -First 1
-          Compress-Archive -Path "$($appDir.FullName)\*" -DestinationPath "dist/MetroRoom-Windows-x64.zip" -Force
+          Compress-Archive -Path "$($appDir.FullName)\*" -DestinationPath "dist/Aux-Windows-x64.zip" -Force
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
-          name: metroroom-windows-x64
-          path: dist/MetroRoom-Windows-x64.zip
+          name: aux-windows-x64
+          path: dist/Aux-Windows-x64.zip
 
   release:
     needs: [android, linux, windows]
@@ -149,6 +149,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/metroroom-android-apk/*.apk
-            artifacts/metroroom-linux-x64-appimage/*.AppImage
-            artifacts/metroroom-windows-x64/*.zip
+            artifacts/aux-android-apk/*.apk
+            artifacts/aux-linux-x64-appimage/*.AppImage
+            artifacts/aux-windows-x64/*.zip

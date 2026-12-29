@@ -110,8 +110,8 @@ function New-Msix([string]$Arch) {
   </Dependencies>
   <Resources><Resource Language="$language"/></Resources>
   <Applications>
-    <Application Id="Metrolist" Executable="Metrolist.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="Metrolist Test" Description="Metrolist" BackgroundColor="transparent"
+    <Application Id="Aux" Executable="Aux.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Aux Test" Description="Aux" BackgroundColor="transparent"
           Square44x44Logo="Assets\Logo44.png" Square150x150Logo="Assets\Logo150.png"/>
     </Application>
   </Applications>

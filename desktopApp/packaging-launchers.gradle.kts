@@ -7,7 +7,7 @@ import java.time.ZoneOffset
 
 val appVersion = providers.gradleProperty("appVersion").get()
 val linuxAppId = extra["linuxAppId"] as String
-val linuxAppName = if (linuxAppId.endsWith(".nightly")) "Metrolist (nightly)" else "Metrolist"
+val linuxAppName = if (linuxAppId.endsWith(".nightly")) "Aux (nightly)" else "Aux"
 
 // Metrolist Manager installs a portable ZIP only when this matches its own architecture.
 val windowsManifestArchitecture =
@@ -23,9 +23,9 @@ tasks.register("createAppImageLocal") {
 
     val toolsDir = rootProject.file("tools")
     val appImageTool = rootProject.file("tools/appimagetool.AppImage")
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
-    val appDir = file("${layout.buildDirectory.get()}/appimage/Metrolist.AppDir")
-    val outFile = rootProject.file("dist/Metrolist.AppImage")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Aux")
+    val appDir = file("${layout.buildDirectory.get()}/appimage/Aux.AppDir")
+    val outFile = rootProject.file("dist/Aux.AppImage")
     val updateInformation = providers.environmentVariable("METROLIST_APPIMAGE_UPDATE_INFORMATION").orNull
 
     doFirst {
@@ -58,13 +58,13 @@ tasks.register("createAppImageLocal") {
 [Desktop Entry]
 Type=Application
 Name=$linuxAppName
-Exec=Metrolist %u
-Icon=Metrolist
+Exec=Aux %u
+Icon=Aux
 StartupWMClass=$linuxAppId
-Comment=Metrolist music client
+Comment=Aux music client
 Categories=AudioVideo;Player;
 Terminal=false
-MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
+MimeType=x-scheme-handler/aux;x-scheme-handler/metrolist-auth;
             """.trimIndent(),
         )
         Files.createSymbolicLink(
@@ -87,7 +87,7 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
         rootProject.file("scripts/linux-appimage-apprun.sh").copyTo(appRunFile, overwrite = true)
         appRunFile.setExecutable(true, false)
 
-        val appIconFile = file("${appDir.absolutePath}/Metrolist.png")
+        val appIconFile = file("${appDir.absolutePath}/Aux.png")
         val sourceIcon = file("src/desktopMain/resources/logo.png")
         if (!sourceIcon.exists()) {
             throw GradleException("Missing AppImage icon source at ${sourceIcon.absolutePath}")
@@ -150,17 +150,17 @@ tasks.register("patchLinuxLauncher") {
     notCompatibleWithConfigurationCache("File operations are not cached.")
     mustRunAfter(tasks.matching { it.name == "createReleaseDistributable" || it.name == "packageReleaseAppImage" })
 
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Aux")
     val linkedRuntimeDirectory = layout.buildDirectory.dir("compose/tmp/main-release/runtime")
     dependsOn("createReleaseRuntimeImage")
 
     doLast {
         val binDir = packageAppDir.resolve("bin")
-        val launcher = binDir.resolve("Metrolist")
-        val realBinary = binDir.resolve("Metrolist.bin")
+        val launcher = binDir.resolve("Aux")
+        val realBinary = binDir.resolve("Aux.bin")
         val libAppDir = packageAppDir.resolve("lib/app")
-        val cfgFile = libAppDir.resolve("Metrolist.cfg")
-        val newCfgFile = binDir.resolve("Metrolist.bin.cfg")
+        val cfgFile = libAppDir.resolve("Aux.cfg")
+        val newCfgFile = binDir.resolve("Aux.bin.cfg")
 
         fun patchCfgFile(file: File) {
             if (!file.exists()) return
@@ -205,10 +205,10 @@ tasks.register("patchLinuxLauncher") {
         if (cfgFile.exists()) {
             patchCfgFile(cfgFile)
             cfgFile.copyTo(newCfgFile, overwrite = true)
-            cfgFile.copyTo(libAppDir.resolve("Metrolist.bin.cfg"), overwrite = true)
+            cfgFile.copyTo(libAppDir.resolve("Aux.bin.cfg"), overwrite = true)
         } else {
             patchCfgFile(newCfgFile)
-            patchCfgFile(libAppDir.resolve("Metrolist.bin.cfg"))
+            patchCfgFile(libAppDir.resolve("Aux.bin.cfg"))
         }
 
         // Write the wrapper script
@@ -311,26 +311,26 @@ fi
 
 # Keep archives outside read-only installations, including AppImage mounts and Flatpak's /app.
 case "$XDG_CACHE_HOME" in
-    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/metrolist" ;;
-    *) METROLIST_CDS_CACHE="$HOME/.cache/metrolist" ;;
+    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/aux" ;;
+    *) METROLIST_CDS_CACHE="$HOME/.cache/aux" ;;
 esac
 export METROLIST_CDS_CACHE
 
 case "$XDG_STATE_HOME" in
-    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/metrolist/logs" ;;
-    *) METROLIST_LOG_DIR="$HOME/.local/state/metrolist/logs" ;;
+    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/aux/logs" ;;
+    *) METROLIST_LOG_DIR="$HOME/.local/state/aux/logs" ;;
 esac
 METROLIST_JVM_ERROR_FILE="$(printf '%s' "$METROLIST_LOG_DIR" | sed 's/%/%%/g')/hs_err_pid%p.log"
 export METROLIST_JVM_ERROR_FILE
 
 # ── Launch ───────────────────────────────────────────────────────────────────
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
+export METROLIST_DESKTOP_LAUNCHER="$DIR/Aux"
 # Supervise Wayland so Java exceptions and native process failures can retry once through XWayland.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&
     { [ -n "${DISPLAY:-}" ] || [ -f "${XDG_RUNTIME_DIR:-}/x11-display" ]; }; then
-    attempt_file="$(mktemp "${TMPDIR:-/tmp}/metrolist-wayland.XXXXXX")" || exec "$DIR/Metrolist.bin" "$@"
+    attempt_file="$(mktemp "${TMPDIR:-/tmp}/aux-wayland.XXXXXX")" || exec "$DIR/Aux.bin" "$@"
     export METROLIST_WAYLAND_SUPERVISOR_PID="$$"
     export METROLIST_WAYLAND_ATTEMPT_FILE="$attempt_file"
     trap 'rm -f -- "$attempt_file"' EXIT
@@ -338,11 +338,11 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
         # Reset SIGINT for the background process and its restarts. Ubuntu ships GNU env as gnuenv.
         for env_cmd in env gnuenv; do
             if "$env_cmd" --default-signal=INT true 2>/dev/null; then
-                exec "$env_cmd" --default-signal=INT sh -c 'exec "$@"' metrolist-launch "$DIR/Metrolist.bin" "$@"
+                exec "$env_cmd" --default-signal=INT sh -c 'exec "$@"' aux-launch "$DIR/Aux.bin" "$@"
             fi
         done
         trap - INT
-        exec "$DIR/Metrolist.bin" "$@"
+        exec "$DIR/Aux.bin" "$@"
     ) &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
@@ -352,21 +352,21 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     status=$?
     case "$status" in 129|130|137|143) exit "$status" ;; esac
     if [ "$status" -ne 0 ] && [ -s "$attempt_file" ]; then
-        printf '%s\n' 'Metrolist Wayland failed, retrying with XWayland' >&2
+        printf '%s\n' 'Aux Wayland failed, retrying with XWayland' >&2
         export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
         export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
         export GDK_GL="${GDK_GL:-disable}"
         unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
         rm -f -- "$attempt_file"
         trap - EXIT TERM INT HUP
-        exec "$DIR/Metrolist.bin" "$@"
+        exec "$DIR/Aux.bin" "$@"
     fi
     exit "$status"
 fi
 # Without X11 nothing can replace Wayland, so a helper shows a message if the app dies while opening its window.
 # The app keeps this process ID, because Flatpak permissions name its tray item by PID.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ]; then
-    status_pipe="$(mktemp -u "${TMPDIR:-/tmp}/metrolist-window.XXXXXX")"
+    status_pipe="$(mktemp -u "${TMPDIR:-/tmp}/aux-window.XXXXXX")"
     if mkfifo -m 600 "$status_pipe" 2>/dev/null; then
         export METROLIST_WAYLAND_STATUS_PIPE="$status_pipe"
         exec 9<>"$status_pipe"
@@ -381,11 +381,11 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${M
             [ "$state" = opening ] || exit 0
             unset METROLIST_WAYLAND_STATUS_PIPE
             export GDK_BACKEND=wayland
-            exec "$DIR/Metrolist.bin" --wayland-failed </dev/null 8<&-
+            exec "$DIR/Aux.bin" --wayland-failed </dev/null 8<&-
         ) &
     fi
 fi
-exec "$DIR/Metrolist.bin" "$@"
+exec "$DIR/Aux.bin" "$@"
                 """.trimIndent(),
         )
         launcher.setExecutable(true, false)
@@ -418,16 +418,16 @@ fun registerWindowsPortableArchive(
                 val manifest =
                     mapOf(
                         "schema" to 1,
-                        "appId" to "com.metrolist.desktop",
+                        "appId" to "dev.aux.desktop",
                         "version" to manifestVersion,
                         "platform" to "windows",
                         "architecture" to manifestArchitecture,
-                        "launcher" to "Metrolist.exe",
+                        "launcher" to "Aux.exe",
                     )
                 output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n")
             }
         }
-    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Aux")
     tasks.register<Zip>(taskName) {
         group = "distribution"
         description = "Assembles the $buildType portable Windows ZIP."
@@ -456,7 +456,7 @@ fun registerWindowsPortableArchive(
                 throw GradleException("$taskName can only run on Windows")
             }
             val directory = appDir.get().asFile
-            if (!directory.isDirectory || !directory.resolve("Metrolist.exe").isFile) {
+            if (!directory.isDirectory || !directory.resolve("Aux.exe").isFile) {
                 throw GradleException("Windows application directory is incomplete at ${directory.absolutePath}")
             }
             val requiredLoginHelperResources =
@@ -485,7 +485,7 @@ registerWindowsPortableArchive(
     buildType = "Release",
     distributableTask = "createReleaseDistributable",
     appDirectory = "main-release",
-    archiveName = "Metrolist-Desktop-Windows.zip",
+    archiveName = "Aux-Windows-x64.zip",
 )
 
 registerWindowsPortableArchive(
@@ -493,5 +493,5 @@ registerWindowsPortableArchive(
     buildType = "Debug",
     distributableTask = "createDistributable",
     appDirectory = "main",
-    archiveName = "Metrolist-Desktop-Windows-Debug.zip",
+    archiveName = "Aux-Windows-Debug.zip",
 )

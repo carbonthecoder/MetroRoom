@@ -60,10 +60,10 @@ def render_svg_to_rgba(size: int) -> "Image.Image":
 
 
 def make_icon(canvas: int) -> "Image.Image":
-    """Render the custom MetroRoom icon (metroroom_icon_source.png) with rounded corners."""
+    """Render the custom Aux icon (aux_icon_source.png) with rounded corners."""
     from PIL import Image, ImageDraw
 
-    source_path = RESOURCES / "metroroom_icon_source.png"
+    source_path = RESOURCES / "aux_icon_source.png"
     if source_path.is_file():
         img = Image.open(source_path).convert("RGBA")
         if img.size != (canvas, canvas):

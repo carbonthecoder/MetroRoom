@@ -511,6 +511,9 @@ class Settings(
     var spatialReverbPercent by preference(0)
     var spatialEightDEnabled by preference(false)
     var spatialEightDSpeedHz by preference(0.12f)
+    var spatialCrossfeedPercent by preference(0)
+    var spatialMonoAudioEnabled by preference(false)
+    var spatialStereoBalancePercent by preference(0)
     var metroRoomThemePreset by preference("default")
     var ambientPlayerGlowEnabled by preference(true)
 
@@ -522,12 +525,18 @@ class Settings(
                     reverbPercent = spatialReverbPercent,
                     eightDEnabled = spatialEightDEnabled,
                     eightDSpeedHz = spatialEightDSpeedHz,
+                    crossfeedPercent = spatialCrossfeedPercent,
+                    monoAudioEnabled = spatialMonoAudioEnabled,
+                    stereoBalancePercent = spatialStereoBalancePercent,
                 ),
             persist = { cfg ->
                 spatialBassBoostPercent = cfg.bassBoostPercent
                 spatialReverbPercent = cfg.reverbPercent
                 spatialEightDEnabled = cfg.eightDEnabled
                 spatialEightDSpeedHz = cfg.eightDSpeedHz
+                spatialCrossfeedPercent = cfg.crossfeedPercent
+                spatialMonoAudioEnabled = cfg.monoAudioEnabled
+                spatialStereoBalancePercent = cfg.stereoBalancePercent
             },
         )
         MetroRoomThemes.selectPreset(metroRoomThemePreset)

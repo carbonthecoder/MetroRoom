@@ -36,22 +36,26 @@ private data class AudioMoodPreset(
     val reverb: Int,
     val eightD: Boolean,
     val eightDSpeedHz: Float = 0.12f,
+    val crossfeed: Int = 0,
     val speed: Float = 1f,
     val pitch: Float = 1f,
 )
 
 private val audioMoodPresets =
     listOf(
-        AudioMoodPreset("Normal", bass = 0, reverb = 0, eightD = false, speed = 1f, pitch = 1f),
-        AudioMoodPreset("Bass Head", bass = 85, reverb = 0, eightD = false, speed = 1f, pitch = 1f),
-        AudioMoodPreset("Slowed + Reverb", bass = 45, reverb = 72, eightD = false, speed = 0.85f, pitch = 0.88f),
-        AudioMoodPreset("Nightcore", bass = 25, reverb = 15, eightD = false, speed = 1.22f, pitch = 1.18f),
-        AudioMoodPreset("Concert Hall", bass = 20, reverb = 85, eightD = false, speed = 1f, pitch = 1f),
-        AudioMoodPreset("8D Immersion", bass = 30, reverb = 35, eightD = true, eightDSpeedHz = 0.11f, speed = 1f, pitch = 1f),
+        AudioMoodPreset("Normal", bass = 0, reverb = 0, eightD = false, crossfeed = 0, speed = 1f, pitch = 1f),
+        AudioMoodPreset("Bass Head", bass = 85, reverb = 0, eightD = false, crossfeed = 0, speed = 1f, pitch = 1f),
+        AudioMoodPreset("Headphone Studio", bass = 15, reverb = 0, eightD = false, crossfeed = 60, speed = 1f, pitch = 1f),
+        AudioMoodPreset("Lo-Fi Chill", bass = 40, reverb = 45, eightD = false, crossfeed = 35, speed = 0.92f, pitch = 0.94f),
+        AudioMoodPreset("Slowed + Reverb", bass = 45, reverb = 72, eightD = false, crossfeed = 15, speed = 0.85f, pitch = 0.88f),
+        AudioMoodPreset("Nightcore", bass = 25, reverb = 15, eightD = false, crossfeed = 0, speed = 1.22f, pitch = 1.18f),
+        AudioMoodPreset("Concert Hall", bass = 20, reverb = 85, eightD = false, crossfeed = 25, speed = 1f, pitch = 1f),
+        AudioMoodPreset("8D Immersion", bass = 30, reverb = 35, eightD = true, eightDSpeedHz = 0.11f, crossfeed = 0, speed = 1f, pitch = 1f),
     )
 
 /**
- * Spatial & Bass DSP controls (1-tap Mood Presets, Bass Boost, Room Reverb, 8D Audio).
+ * Spatial & Stereo DSP controls (1-tap Mood Presets, Bass Boost, Room Reverb, Crossfeed,
+ * 8D Audio, Mono Audio, Stereo Balance).
  * Works identically on Android, Linux, and Windows via [com.metrolist.shared.equalizer.SpatialAudioProcessor].
  */
 @Composable
@@ -65,12 +69,18 @@ fun SpatialAudioSection(modifier: Modifier = Modifier) {
                     reverbPercent = s.spatialReverbPercent,
                     eightDEnabled = s.spatialEightDEnabled,
                     eightDSpeedHz = s.spatialEightDSpeedHz,
+                    crossfeedPercent = s.spatialCrossfeedPercent,
+                    monoAudioEnabled = s.spatialMonoAudioEnabled,
+                    stereoBalancePercent = s.spatialStereoBalancePercent,
                 ),
             persist = { cfg ->
                 s.spatialBassBoostPercent = cfg.bassBoostPercent
                 s.spatialReverbPercent = cfg.reverbPercent
                 s.spatialEightDEnabled = cfg.eightDEnabled
                 s.spatialEightDSpeedHz = cfg.eightDSpeedHz
+                s.spatialCrossfeedPercent = cfg.crossfeedPercent
+                s.spatialMonoAudioEnabled = cfg.monoAudioEnabled
+                s.spatialStereoBalancePercent = cfg.stereoBalancePercent
             },
         )
     }
@@ -125,7 +135,8 @@ fun SpatialAudioSection(modifier: Modifier = Modifier) {
                     val selected =
                         config.bassBoostPercent == mood.bass &&
                             config.reverbPercent == mood.reverb &&
-                            config.eightDEnabled == mood.eightD
+                            config.eightDEnabled == mood.eightD &&
+                            config.crossfeedPercent == mood.crossfeed
                     Surface(
                         shape = RoundedCornerShape(50),
                         color =
@@ -138,12 +149,13 @@ fun SpatialAudioSection(modifier: Modifier = Modifier) {
                             Modifier
                                 .clip(RoundedCornerShape(50))
                                 .clickable {
-                                    SpatialAudioEffects.update {
-                                        SpatialAudioConfig(
+                                    SpatialAudioEffects.update { current ->
+                                        current.copy(
                                             bassBoostPercent = mood.bass,
                                             reverbPercent = mood.reverb,
                                             eightDEnabled = mood.eightD,
                                             eightDSpeedHz = mood.eightDSpeedHz,
+                                            crossfeedPercent = mood.crossfeed,
                                         )
                                     }
                                     settings.playbackSpeed = mood.speed
@@ -201,6 +213,69 @@ fun SpatialAudioSection(modifier: Modifier = Modifier) {
                     value = config.reverbPercent.toFloat(),
                     onValueChange = { SpatialAudioEffects.setReverb(it.roundToInt()) },
                     valueRange = 0f..100f,
+                )
+            }
+
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Headphone Crossfeed", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "${config.crossfeedPercent}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Slider(
+                    value = config.crossfeedPercent.toFloat(),
+                    onValueChange = { SpatialAudioEffects.setCrossfeed(it.roundToInt()) },
+                    valueRange = 0f..100f,
+                )
+            }
+
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Stereo Balance", style = MaterialTheme.typography.bodySmall)
+                    val balanceLabel =
+                        when {
+                            config.stereoBalancePercent == 0 -> "Center"
+                            config.stereoBalancePercent < 0 -> "L ${-config.stereoBalancePercent}%"
+                            else -> "R ${config.stereoBalancePercent}%"
+                        }
+                    Text(
+                        balanceLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Slider(
+                    value = config.stereoBalancePercent.toFloat(),
+                    onValueChange = { SpatialAudioEffects.setStereoBalance(it.roundToInt()) },
+                    valueRange = -100f..100f,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Mono Audio", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                    Text(
+                        "Blend left & right channels together (great for one earbud)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = config.monoAudioEnabled,
+                    onCheckedChange = SpatialAudioEffects::setMonoAudioEnabled,
                 )
             }
 
