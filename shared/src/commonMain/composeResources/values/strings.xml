@@ -1817,9 +1817,9 @@
     <!-- Translators: Imperative action label for leave in the Listen Together. -->
     <string name="listen_together_leave">Leave</string>
     <!-- Translators: Heading for guest choice in the Listen Together. -->
-    <string name="listen_together_guest_choice_title">Listen Together</string>
+    <string name="listen_together_guest_choice_title">Live Rooms</string>
     <!-- Translators: Confirmation prompt for guest choice in the Listen Together. -->
-    <string name="listen_together_guest_choice_message">Add this music to the room queue or leave Listen Together and listen by yourself?</string>
+    <string name="listen_together_guest_choice_message">Add this music to the room queue or leave Live Rooms and listen by yourself?</string>
     <!-- Translators: Imperative action label for guest queue in the Listen Together. -->
     <string name="listen_together_guest_queue">Add to room queue</string>
     <!-- Translators: Imperative action label for guest solo in the Listen Together. -->
@@ -1884,7 +1884,7 @@
     <string name="no_profiles">No equalizer profiles</string>
     <!-- Translators: Button in the equalizer dialog that opens the profile import options. -->
     <string name="import_profile">Import profile</string>
-    <string name="edit_in_metroeq">Edit in MetroEQ</string>
+    <string name="edit_in_metroeq">Edit in SoundLab EQ</string>
     <!-- Translators: Button in the equalizer dialog that opens Android's built-in equalizer. -->
     <string name="system_equalizer">System equalizer</string>
     <!-- Translators: Import option that searches the AutoEQ headphone database. AutoEQ is a project name. -->
@@ -2517,7 +2517,7 @@
     <!-- Translators: Label for servers in the Listen Together. -->
     <string name="listen_together_servers">Servers</string>
     <!-- Translators: Imperative action label for share logs in the Listen Together. -->
-    <string name="listen_together_share_logs">Share Listen Together logs</string>
+    <string name="listen_together_share_logs">Share Live Rooms logs</string>
     <!-- Translators: Label for users in the Listen Together. -->
     <string name="listen_together_users">Users</string>
     <!-- Translators: Label for android user in the Listen Together. -->
@@ -3314,7 +3314,7 @@
     <string name="settings_mix_edit_desc">While Mix is on, the playlist has a button between songs. It says %1$s, or %2$s after you change it. Select it to open the transition editor.</string>
     <!-- Translators: Heading in the Mix settings, above the list of cases without a blend. -->
     <string name="settings_mix_skipped">When songs do not blend</string>
-    <string name="settings_mix_skipped_desc">Mix needs the playlist's own order, so it does nothing while you shuffle, sort another way or play search results. It also skips video playback, live streams, songs you add to the queue, recommended songs and Listen Together.</string>
+    <string name="settings_mix_skipped_desc">Mix needs the playlist's own order, so it does nothing while you shuffle, sort another way or play search results. It also skips video playback, live streams, songs you add to the queue, recommended songs and Live Rooms.</string>
     <!-- Translators: Switch and dialog title allowing Mix to download songs over mobile data. "Mix" is the name of the feature that blends a playlist's songs. -->
     <string name="automix_mobile_data">Use mobile data for Mix</string>
     <!-- Translators: Dialog message shown when allowing Mix to use mobile data. -->
@@ -3525,7 +3525,7 @@
     <string name="cast_add_device_url">Add device by URL</string>
     <string name="cast_keep_app_open">Keep MetroRoom open for uninterrupted casting.</string>
     <string name="cast_background_expired">Background casting ended. Reconnect and keep MetroRoom open.</string>
-    <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
+    <string name="cast_listen_together_active">Leave Live Rooms before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
     <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
@@ -3681,7 +3681,7 @@
 
     <!-- Listen Together -->
     <!-- Translators: Label for listen together in the multiple app screens. -->
-    <string name="listen_together">Listen Together</string>
+    <string name="listen_together">Live Rooms</string>
     <!-- Translators: Label for server URL in the Listen Together. -->
     <string name="listen_together_server_url">Server URL</string>
     <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
@@ -3724,7 +3724,7 @@
     <!-- Translators: Supporting text beneath the sync volume option in the Listen Together. -->
     <string name="listen_together_sync_volume_desc">Guests follow the host volume level</string>
     <!-- Translators: Message explaining not configured in the Listen Together. -->
-    <string name="listen_together_not_configured">Listen Together is not configured. Set the server URL in Settings, under Integrations, then Listen Together.</string>
+    <string name="listen_together_not_configured">Live Rooms is not configured. Set the server URL in Settings, under Integrations, then Live Rooms.</string>
     <!-- Translators: Label for room created in the Listen Together. %1$s is the room code. -->
     <string name="listen_together_room_created">Room created: %1$s</string>
     <!-- Translators: Label for invalid room code in the Listen Together. -->
@@ -4167,7 +4167,7 @@
     <!-- Translators: Option or section label for seconds value in the settings. %1$d is the second count. -->
     <string name="settings_seconds_value">%1$d seconds</string>
     <!-- Translators: Option or section label for speed locked listen together in the settings. -->
-    <string name="settings_playback_speed_locked_listen_together">Playback speed is fixed while using Listen Together</string>
+    <string name="settings_playback_speed_locked_listen_together">Playback speed is fixed while using Live Rooms</string>
     <!-- Translators: Option or section label for diagnostic logging in the settings. -->
     <string name="settings_diagnostic_logging">Diagnostic logging</string>
     <!-- Translators: Supporting text beneath the diagnostic logging option in the settings. -->
@@ -5611,10 +5611,10 @@
     <!-- Translators: Content description for the artist subscription button in the mini player. -->
     <string name="mini_player_unsubscribe_artist">Unsubscribe from artist</string>
     <string name="subscribed_to_artist">Subscribed to %1$s</string>
-    <string name="listen_together_debug_uploading" translatable="false">Uploading Listen Together logs…</string>
+    <string name="listen_together_debug_uploading" translatable="false">Uploading Live Rooms logs…</string>
     <string name="listen_together_debug_link_copied" translatable="false">Log link copied to clipboard</string>
-    <string name="listen_together_debug_upload_failed" translatable="false">Couldn\u0027t upload Listen Together logs</string>
-    <string name="listen_together_debug_clip_label" translatable="false">Listen Together logs</string>
+    <string name="listen_together_debug_upload_failed" translatable="false">Couldn\u0027t upload Live Rooms logs</string>
+    <string name="listen_together_debug_clip_label" translatable="false">Live Rooms logs</string>
     <string name="animated_artwork_cache">Animated artwork cache</string>
     <string name="max_animated_artwork_cache_size">Maximum animated artwork cache size</string>
     <string name="clear_animated_artwork_cache">Clear animated artwork cache</string>
@@ -5689,7 +5689,7 @@
     <string name="import_error_playlist_tracks_unavailable">Could not load the playlist's tracks from %1$s. Export the playlist and paste the track list.</string>
     <string name="import_error_album_tracks_unavailable">Could not load the album's tracks from %1$s. Export the album and paste the track list.</string>
 <string name="audio_boost">Preamp</string>
-<string name="equalizer_usage_warning">The Metrolist team assumes no responsibility for your use of MetroEQ.</string>
+<string name="equalizer_usage_warning">The Metrolist team assumes no responsibility for your use of SoundLab EQ.</string>
 <string name="playlist_cover_updated">Playlist cover updated</string>
 <string name="login">Login</string>
 <string name="app_version">App version</string>
@@ -5740,7 +5740,7 @@
 <string name="metroeq_custom_profile">Custom profile</string>
 <string name="metroeq_peak_reduction">Peak protection: %1$s dB</string>
 <string name="metroeq_preset_vocal">Vocals</string>
-<string name="metroeq">MetroEQ</string>
+<string name="metroeq">SoundLab EQ</string>
 <string name="metroeq_preset_rock">Rock</string>
 <string name="metroeq_save_as">Save as</string>
 <string name="metroeq_preset_bass">Bass boost</string>

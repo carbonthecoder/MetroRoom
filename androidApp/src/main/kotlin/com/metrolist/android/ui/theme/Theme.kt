@@ -44,6 +44,8 @@ import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
+import com.metrolist.shared.ui.theme.metroRoomMotionScheme
+import com.metrolist.shared.ui.theme.obsidianNeon
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
@@ -58,7 +60,7 @@ fun MetrolistTheme(
     pureBlack: Boolean = false,
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
-    dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -70,15 +72,15 @@ fun MetrolistTheme(
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
+        remember(baseColorScheme, pureBlack, darkTheme, themeColor, dynamicColor) {
+            when {
+                darkTheme && pureBlack -> baseColorScheme.pureBlack()
+                darkTheme && !dynamicColor && themeColor == DefaultThemeColor -> baseColorScheme.obsidianNeon()
+                else -> baseColorScheme
             }
         }
 
-    val motionScheme = remember { MotionScheme.expressive() }
+    val motionScheme = remember { metroRoomMotionScheme() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {

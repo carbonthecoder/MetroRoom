@@ -7,6 +7,9 @@
 
 package com.metrolist.shared.ui.theme
 
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -42,7 +45,59 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF6750A4)
+val DefaultThemeColor = Color(0xFF22D3EE)
+
+/** Signature snappier spring physics for buttons, sheets, and transitions across MetroRoom. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+fun metroRoomMotionScheme(): MotionScheme =
+    object : MotionScheme {
+        override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> =
+            spring(dampingRatio = 0.72f, stiffness = 480f)
+
+        override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> =
+            spring(dampingRatio = 0.68f, stiffness = 920f)
+
+        override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> =
+            spring(dampingRatio = 0.78f, stiffness = 280f)
+
+        override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> =
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1200f)
+
+        override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> =
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 2400f)
+
+        override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> =
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 650f)
+    }
+
+/** Deep obsidian midnight surfaces + electric cyan & violet accents matching the MetroRoom icon. */
+fun ColorScheme.obsidianNeon(): ColorScheme =
+    copy(
+        primary = Color(0xFF22D3EE),
+        onPrimary = Color(0xFF041319),
+        primaryContainer = Color(0xFF0E3A47),
+        onPrimaryContainer = Color(0xFFB5F2FF),
+        secondary = Color(0xFFA78BFA),
+        onSecondary = Color(0xFF1A0E38),
+        secondaryContainer = Color(0xFF2E1E5C),
+        onSecondaryContainer = Color(0xFFE6DCFF),
+        tertiary = Color(0xFFF472B6),
+        background = Color(0xFF0B0D14),
+        onBackground = Color(0xFFEFF3FF),
+        surface = Color(0xFF0B0D14),
+        onSurface = Color(0xFFEFF3FF),
+        surfaceDim = Color(0xFF080A0F),
+        surfaceBright = Color(0xFF252B40),
+        surfaceContainerLowest = Color(0xFF07090E),
+        surfaceContainerLow = Color(0xFF10141F),
+        surfaceContainer = Color(0xFF141928),
+        surfaceContainerHigh = Color(0xFF1B2235),
+        surfaceContainerHighest = Color(0xFF232B42),
+        surfaceVariant = Color(0xFF1E2438),
+        onSurfaceVariant = Color(0xFF9EAAC4),
+        outline = Color(0xFF3A4563),
+        outlineVariant = Color(0xFF252E46),
+    )
 
 /** Not static: only the player reads it, and a static local would recompose the whole app on each track change. */
 val LocalPlayerDarkThemeColorScheme = compositionLocalOf<ColorScheme?> { null }
@@ -104,15 +159,15 @@ fun MetrolistTheme(
             ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
+        remember(baseColorScheme, pureBlack, darkTheme, seedColor) {
+            when {
+                darkTheme && pureBlack -> baseColorScheme.pureBlack()
+                darkTheme && seedColor == DefaultThemeColor -> baseColorScheme.obsidianNeon()
+                else -> baseColorScheme
             }
         }
 
-    val motionScheme = remember { MotionScheme.expressive() }
+    val motionScheme = remember { metroRoomMotionScheme() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
 
     CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {

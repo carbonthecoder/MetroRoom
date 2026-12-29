@@ -15,11 +15,11 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val MetrolistShapes =
     Shapes(
-        extraSmall = RoundedCornerShape(16.dp),
-        small = RoundedCornerShape(20.dp),
-        medium = RoundedCornerShape(24.dp),
-        large = RoundedCornerShape(28.dp),
-        extraLarge = RoundedCornerShape(32.dp),
+        extraSmall = RoundedCornerShape(10.dp),
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(24.dp),
+        extraLarge = RoundedCornerShape(28.dp),
     ).run {
         copy(
             extraSmall = extraSmall.morphSafe(),
@@ -33,21 +33,21 @@ val MetrolistShapes =
         )
     }
 
-private val EnhancedSmallThumbnailShape = RoundedCornerShape(8.dp)
-private val EnhancedThumbnailShape = RoundedCornerShape(12.dp)
-private val EnhancedAlbumArtShape = RoundedCornerShape(32.dp)
+private val EnhancedSmallThumbnailShape = RoundedCornerShape(10.dp)
+private val EnhancedThumbnailShape = RoundedCornerShape(14.dp)
+private val EnhancedAlbumArtShape = RoundedCornerShape(24.dp)
 
 object ComponentShapes {
-    val CardShape = RoundedCornerShape(20.dp)
-    val BottomSheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+    val CardShape = RoundedCornerShape(18.dp)
+    val BottomSheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val SmallThumbnailShape = EnhancedSmallThumbnailShape
     val ThumbnailShape = EnhancedThumbnailShape
     val AlbumArtShape = EnhancedAlbumArtShape
-    val MenuExteriorShape = RoundedCornerShape(28.dp)
-    val MenuGroupShape = RoundedCornerShape(20.dp)
-    val MenuItemShape = RoundedCornerShape(8.dp)
-    val SearchExteriorCornerRadius = 24.dp
-    val SearchItemCornerRadius = 6.dp
+    val MenuExteriorShape = RoundedCornerShape(24.dp)
+    val MenuGroupShape = RoundedCornerShape(16.dp)
+    val MenuItemShape = RoundedCornerShape(12.dp)
+    val SearchExteriorCornerRadius = 28.dp
+    val SearchItemCornerRadius = 12.dp
 }
 
 fun gridCellShape(): RoundedCornerShape = EnhancedThumbnailShape
