@@ -118,6 +118,7 @@ import com.metrolist.shared.listentogether.chat.ChatController
 import com.metrolist.shared.listentogether.chat.ChatMessage
 import com.metrolist.shared.listentogether.chat.FloatingReactionItem
 import com.metrolist.shared.listentogether.chat.GifSearchItem
+import com.metrolist.shared.listentogether.chat.RoomPowerUps
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -204,6 +205,8 @@ fun ListenTogetherChatPanel(
     currentTrackTitle: String?,
     currentTrackPositionMs: Long,
     bottomInset: Dp,
+    memberCount: Int = 1,
+    onVoteSkipPassed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val chatState by chatController.state.collectAsState()
@@ -213,6 +216,26 @@ fun ListenTogetherChatPanel(
     var showEmojiPicker by remember { mutableStateOf(false) }
     var pickerTab by remember { mutableStateOf(0) } // 0 = Emoji, 1 = GIFs, 2 = Stickers
     var reactingMessageId by remember { mutableStateOf<String?>(null) }
+    var skippedTrackId by remember { mutableStateOf<String?>(null) }
+
+    val derived =
+        remember(chatState.messages, currentTrackId, memberCount) {
+            RoomPowerUps.derive(chatState.messages, currentTrackId, memberCount)
+        }
+    val visibleMessages = derived.visibleMessages
+    val hasVotedSkip = currentUserId in derived.voteSkipUserIds
+    val skipVoteCount = derived.voteSkipUserIds.size
+    val skipVotesNeeded = derived.votesNeeded
+
+    LaunchedEffect(currentTrackId, skipVoteCount, skipVotesNeeded, isHost) {
+        val trackId = currentTrackId.orEmpty()
+        if (trackId.isNotBlank() && skipVoteCount >= skipVotesNeeded && skippedTrackId != trackId) {
+            skippedTrackId = trackId
+            if (isHost) {
+                onVoteSkipPassed()
+            }
+        }
+    }
 
     val canSend = chatState.chatEnabled || isHost
     val isMuted = chatState.isUserMuted(currentUserId) && !isHost
@@ -232,13 +255,13 @@ fun ListenTogetherChatPanel(
             }
         }
 
-    LaunchedEffect(chatState.messages.size) {
-        if (chatState.messages.isNotEmpty()) {
-            listState.animateScrollToItem(chatState.messages.lastIndex)
+    LaunchedEffect(visibleMessages.size) {
+        if (visibleMessages.isNotEmpty()) {
+            listState.animateScrollToItem(visibleMessages.lastIndex)
         }
     }
 
-    val messageLookup = remember(chatState.messages) { chatState.messages.associateBy(ChatMessage::messageId) }
+    val messageLookup = remember(visibleMessages) { visibleMessages.associateBy(ChatMessage::messageId) }
 
     Column(
         modifier = modifier.fillMaxSize().imePadding(),
@@ -275,7 +298,7 @@ fun ListenTogetherChatPanel(
             }
         }
 
-        // Quick floating song reaction strip.
+        // Quick floating song reaction strip + live vote-to-skip pill.
         Row(
             modifier =
                 Modifier
@@ -283,7 +306,38 @@ fun ListenTogetherChatPanel(
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (!currentTrackId.isNullOrBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color =
+                        if (hasVotedSkip) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        },
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(enabled = !hasVotedSkip && !inputBlocked) {
+                                chatController.sendText(text = RoomPowerUps.voteSkipMarker(currentTrackId))
+                            },
+                ) {
+                    Text(
+                        text = "⏭ Skip $skipVoteCount/$skipVotesNeeded",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color =
+                            if (hasVotedSkip) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    )
+                }
+            }
             EmojiCatalog.quickReactions.forEach { emoji ->
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -328,8 +382,55 @@ fun ListenTogetherChatPanel(
             }
         }
 
+        // Pinned message banner.
+        AnimatedVisibility(visible = derived.pinnedMessage != null, enter = fadeIn(), exit = fadeOut()) {
+            derived.pinnedMessage?.let { pinned ->
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(text = "📌", fontSize = 14.sp)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Pinned · ${pinned.username}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            Text(
+                                text = pinned.text.ifBlank { pinned.mediaKind.ifBlank { "Message" } },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (isHost || pinned.userId == currentUserId) {
+                            IconButton(
+                                onClick = { chatController.sendText(text = RoomPowerUps.unpinMarker()) },
+                                modifier = Modifier.size(26.dp),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Outlined.Close,
+                                    contentDescription = "Unpin",
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Message feed.
-        if (chatState.messages.isEmpty()) {
+        if (visibleMessages.isEmpty()) {
             Box(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
                 contentAlignment = Alignment.Center,
@@ -347,16 +448,22 @@ fun ListenTogetherChatPanel(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                items(chatState.messages, key = ChatMessage::messageId) { msg ->
+                items(visibleMessages, key = ChatMessage::messageId) { msg ->
+                    val isPinned = derived.pinnedMessage?.messageId == msg.messageId
                     ChatMessageBubble(
                         message = msg,
                         replyPreview = messageLookup[msg.replyToId],
                         isMine = msg.userId == currentUserId,
                         isHost = isHost,
+                        isPinned = isPinned,
                         isSenderMuted = chatState.isUserMuted(msg.userId),
                         currentUserId = currentUserId,
                         mediaUrlResolver = chatController::resolveMediaUrl,
                         onReply = { replyTarget = msg },
+                        onPin = {
+                            val marker = if (isPinned) RoomPowerUps.unpinMarker() else RoomPowerUps.pinMarker(msg.messageId)
+                            chatController.sendText(text = marker)
+                        },
                         onReact = { emoji -> chatController.toggleReaction(msg.messageId, emoji, currentUserId) },
                         onOpenReactionPicker = { reactingMessageId = msg.messageId },
                         onDelete = { chatController.deleteMessage(msg.messageId) },
@@ -630,10 +737,12 @@ private fun ChatMessageBubble(
     replyPreview: ChatMessage?,
     isMine: Boolean,
     isHost: Boolean,
+    isPinned: Boolean = false,
     isSenderMuted: Boolean,
     currentUserId: String,
     mediaUrlResolver: (String) -> String,
     onReply: () -> Unit,
+    onPin: () -> Unit = {},
     onReact: (String) -> Unit,
     onOpenReactionPicker: () -> Unit,
     onDelete: () -> Unit,
@@ -876,6 +985,13 @@ private fun ChatMessageBubble(
                     onClick = {
                         menuOpen = false
                         onReply()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(if (isPinned) "Unpin message" else "Pin message") },
+                    onClick = {
+                        menuOpen = false
+                        onPin()
                     },
                 )
                 if (isMine || isHost) {

@@ -60,8 +60,21 @@ def render_svg_to_rgba(size: int) -> "Image.Image":
 
 
 def make_icon(canvas: int) -> "Image.Image":
-    """Coloured circle + white logo at 55 % scale, on a transparent canvas."""
+    """Render the custom MetroRoom icon (metroroom_icon_source.png) with rounded corners."""
     from PIL import Image, ImageDraw
+
+    source_path = RESOURCES / "metroroom_icon_source.png"
+    if source_path.is_file():
+        img = Image.open(source_path).convert("RGBA")
+        if img.size != (canvas, canvas):
+            img = img.resize((canvas, canvas), Image.LANCZOS)
+        mask = Image.new("L", (canvas, canvas), 0)
+        draw = ImageDraw.Draw(mask)
+        radius = int(canvas * 0.22)
+        draw.rounded_rectangle([0, 0, canvas - 1, canvas - 1], radius=radius, fill=255)
+        out = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
+        out.paste(img, (0, 0), mask)
+        return out
 
     bg = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
     draw = ImageDraw.Draw(bg)

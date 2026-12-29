@@ -243,6 +243,9 @@ private fun EqualizerProfileDialog(
                             )
                         }
                     }
+                    item {
+                        SpatialAudioSection(modifier = Modifier.padding(top = 8.dp))
+                    }
                 }
                 if (importError) {
                     Text(

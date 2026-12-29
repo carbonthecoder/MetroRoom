@@ -12,6 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.equalizer.SpatialAudioConfig
+import com.metrolist.shared.equalizer.SpatialAudioEffects
+import com.metrolist.shared.ui.theme.MetroRoomThemes
 import com.metrolist.shared.metroroom.MetroRoomConfig
 import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
@@ -504,6 +507,32 @@ class Settings(
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
+    var spatialBassBoostPercent by preference(0)
+    var spatialReverbPercent by preference(0)
+    var spatialEightDEnabled by preference(false)
+    var spatialEightDSpeedHz by preference(0.12f)
+    var metroRoomThemePreset by preference("default")
+    var ambientPlayerGlowEnabled by preference(true)
+
+    init {
+        SpatialAudioEffects.bindPersistence(
+            initial =
+                SpatialAudioConfig(
+                    bassBoostPercent = spatialBassBoostPercent,
+                    reverbPercent = spatialReverbPercent,
+                    eightDEnabled = spatialEightDEnabled,
+                    eightDSpeedHz = spatialEightDSpeedHz,
+                ),
+            persist = { cfg ->
+                spatialBassBoostPercent = cfg.bassBoostPercent
+                spatialReverbPercent = cfg.reverbPercent
+                spatialEightDEnabled = cfg.eightDEnabled
+                spatialEightDSpeedHz = cfg.eightDSpeedHz
+            },
+        )
+        MetroRoomThemes.selectPreset(metroRoomThemePreset)
+        MetroRoomThemes.setAmbientGlow(ambientPlayerGlowEnabled)
+    }
     var playerType by preference(PlayerType.MODERN)
     var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
     var useRoundedRectPlayButton by preference(false)

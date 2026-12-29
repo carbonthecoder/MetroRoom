@@ -12,6 +12,8 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
 import com.metrolist.shared.equalizer.ParametricEqualizer
+import com.metrolist.shared.equalizer.SpatialAudioEffects
+import com.metrolist.shared.equalizer.SpatialAudioProcessor
 import java.nio.ByteBuffer
 
 /** Bypasses non-16-bit PCM to avoid failing playback on unsupported formats. */
@@ -23,6 +25,7 @@ internal class EqualizerAudioProcessor(
         this({ EqualizerConfiguration(activeProfile(), outputBoostDb().toDouble()) })
 
     private var equalizer: ParametricEqualizer? = null
+    private var spatialProcessor: SpatialAudioProcessor? = null
     private var samples = ShortArray(0)
     private var pendingInput = AudioProcessor.EMPTY_BUFFER
     private var pendingOutput = AudioProcessor.EMPTY_BUFFER
@@ -44,6 +47,7 @@ internal class EqualizerAudioProcessor(
         configuredFormat = inputAudioFormat
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return AudioProcessor.AudioFormat.NOT_SET
         equalizer = ParametricEqualizer(inputAudioFormat.sampleRate, inputAudioFormat.channelCount)
+        spatialProcessor = SpatialAudioProcessor(inputAudioFormat.sampleRate, inputAudioFormat.channelCount)
         return inputAudioFormat
     }
 
@@ -57,10 +61,14 @@ internal class EqualizerAudioProcessor(
         val size = inputBuffer.remaining()
         if (size == 0) return
         val eq = equalizer
+        val spatial = spatialProcessor
+        val spatialConfig = SpatialAudioEffects.current
         val current = configuration()
         eq?.update(current.profile)
         val boostDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
-        if ((eq == null || eq.canBypassPcm16(boostDb)) && !AudioSpectrumMeter.hasConsumers.value) {
+        val eqBypass = eq == null || eq.canBypassPcm16(boostDb)
+        val spatialBypass = spatial == null || spatial.canBypass(spatialConfig)
+        if (eqBypass && spatialBypass && !AudioSpectrumMeter.hasConsumers.value) {
             gainReductionDb = 0f
             pendingInput = inputBuffer
             pendingOutput = passthrough.of(inputBuffer)
@@ -72,8 +80,11 @@ internal class EqualizerAudioProcessor(
         // Media3 PCM buffers use native byte order, which the short views inherit.
         inputBuffer.asShortBuffer().get(samples, 0, count)
         inputBuffer.position(inputBuffer.limit())
-        if (eq != null) {
+        if (eq != null && !eqBypass) {
             eq.processPcm16(samples, count, boostDb)
+        }
+        if (spatial != null && !spatialBypass) {
+            spatial.processPcm16(samples, count, spatialConfig)
         }
         gainReductionDb = eq?.gainReductionDb?.toFloat() ?: 0f
         AudioSpectrumMeter.accept(
@@ -110,6 +121,7 @@ internal class EqualizerAudioProcessor(
         pendingInput = AudioProcessor.EMPTY_BUFFER
         pendingOutput = AudioProcessor.EMPTY_BUFFER
         equalizer?.reset()
+        spatialProcessor?.reset()
     }
 
     override fun onReset() {
@@ -117,6 +129,7 @@ internal class EqualizerAudioProcessor(
         pendingOutput = AudioProcessor.EMPTY_BUFFER
         passthrough.reset()
         equalizer = null
+        spatialProcessor = null
         configuredFormat = AudioProcessor.AudioFormat.NOT_SET
         gainReductionDb = 0f
     }

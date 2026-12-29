@@ -810,6 +810,12 @@ class ListenTogetherManager(
         )
     }
 
+    /** Advances to the next track when triggered by host-side actions such as a passed room vote-to-skip. */
+    fun skipNextAsHost() {
+        if (!canPublishHostPlayback) return
+        scope.launch { playback.skipToNextFromRemote() }
+    }
+
     fun prepareQueueImport(
         title: String,
         songs: List<SongItem>,

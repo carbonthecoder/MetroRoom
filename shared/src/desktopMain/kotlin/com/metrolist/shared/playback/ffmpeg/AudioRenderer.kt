@@ -7,6 +7,8 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
 import com.metrolist.shared.equalizer.ParametricEqualizer
+import com.metrolist.shared.equalizer.SpatialAudioEffects
+import com.metrolist.shared.equalizer.SpatialAudioProcessor
 import com.metrolist.shared.playback.automix.AUTOMIX_HANDOFF_TOLERANCE_MS
 import com.metrolist.shared.playback.automix.AutomixSplicer
 import com.metrolist.shared.playback.automix.AutomixTransition
@@ -165,6 +167,7 @@ class AudioRenderer internal constructor(
     private var closed = false
     private var tempoProcessor: AudioTempoProcessor? = null
     private val equalizer = ParametricEqualizer(sampleRate, channelCount)
+    private val spatialProcessor = SpatialAudioProcessor(sampleRate, channelCount)
     private val positionClock = AudioPositionClock(audioFormat.sampleRate)
     private val silenceSkipper = PcmSilenceSkipper(sampleRate, channelCount)
 
@@ -864,7 +867,10 @@ class AudioRenderer internal constructor(
         outputBoostDb: Double,
     ): ByteArray {
         val count = data.size / 2
-        if (equalizer.canBypassPcm16(outputBoostDb)) {
+        val eqBypass = equalizer.canBypassPcm16(outputBoostDb)
+        val spatialConfig = SpatialAudioEffects.current
+        val spatialBypass = spatialProcessor.canBypass(spatialConfig)
+        if (eqBypass && spatialBypass) {
             AudioSpectrumMeter.accept(data, count, channelCount, sampleRate)
             return data
         }
@@ -873,7 +879,12 @@ class AudioRenderer internal constructor(
         for (i in 0 until count) {
             equalizerSamples[i] = ((data[2 * i].toInt() and 0xff) or (data[2 * i + 1].toInt() shl 8)).toShort()
         }
-        equalizer.processPcm16(equalizerSamples, count, outputBoostDb)
+        if (!eqBypass) {
+            equalizer.processPcm16(equalizerSamples, count, outputBoostDb)
+        }
+        if (!spatialBypass) {
+            spatialProcessor.processPcm16(equalizerSamples, count, spatialConfig)
+        }
         AudioSpectrumMeter.accept(equalizerSamples, count, channelCount, sampleRate, equalizer.gainReductionDb.toFloat())
         // The loop below rewrites every whole sample; only a trailing odd byte needs copying.
         if (data.size % 2 != 0) equalizerOutput[data.size - 1] = data[data.size - 1]

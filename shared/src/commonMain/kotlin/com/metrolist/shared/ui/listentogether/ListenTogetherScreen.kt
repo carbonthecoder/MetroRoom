@@ -98,6 +98,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -250,6 +251,9 @@ import com.metrolist.shared.generated.resources.username
 import com.metrolist.shared.generated.resources.username_to_block
 import com.metrolist.shared.listentogether.ListenTogetherConnectionState
 import com.metrolist.shared.ui.listentogether.chat.FloatingReactionsOverlay
+import com.metrolist.shared.ui.theme.MetroRoomThemePresetStrip
+import com.metrolist.shared.ui.theme.MetroRoomThemes
+import com.metrolist.shared.ui.theme.metroRoomAmbientGlow
 import com.metrolist.shared.ui.listentogether.chat.ListenTogetherChatPanel
 import com.metrolist.shared.ui.listentogether.chat.RoomChatToggleBar
 import com.metrolist.shared.listentogether.ListenTogetherEvent
@@ -1816,6 +1820,8 @@ private fun ListenTogetherRoomScreen(
                                         currentTrackTitle = roomState.currentTrack?.title,
                                         currentTrackPositionMs = manager.currentPlaybackPositionMs(),
                                         bottomInset = bottomInset,
+                                        memberCount = users.size,
+                                        onVoteSkipPassed = manager::skipNextAsHost,
                                         modifier = Modifier.weight(1f),
                                     )
                                 } else {
@@ -1857,6 +1863,8 @@ private fun ListenTogetherRoomScreen(
                                 currentTrackTitle = roomState.currentTrack?.title,
                                 currentTrackPositionMs = manager.currentPlaybackPositionMs(),
                                 bottomInset = bottomInset,
+                                memberCount = users.size,
+                                onVoteSkipPassed = manager::skipNextAsHost,
                                 modifier = Modifier.weight(1f),
                             )
                         } else {
@@ -1889,12 +1897,16 @@ private fun NowPlayingCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MetroRoomThemes.active.primary.copy(alpha = 0.35f)),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.fillMaxWidth().metroRoomAmbientGlow(alpha = 0.22f).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            MetroRoomThemePresetStrip(
+                onSelect = { preset -> Settings.shared.metroRoomThemePreset = preset.id },
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
             Text(
                 text = stringResource(Res.string.listen_together_now_playing),
                 style = MaterialTheme.typography.bodySmall,
