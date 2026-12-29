@@ -14,7 +14,6 @@ import com.metrolist.shared.listentogether.network.FloatingReactionEventPayload
 import com.metrolist.shared.listentogether.network.FloatingReactionPayload
 import com.metrolist.shared.listentogether.network.MessageTypes
 import com.metrolist.shared.listentogether.network.ProtocolFeatures
-import com.metrolist.shared.metroroom.MetroRoomConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -230,7 +229,7 @@ class ChatController(
         replyToId: String = "",
     ) {
         val current = _state.value
-        val baseUrl = MetroRoomConfig.httpBaseUrlFromWs(serverUrlProvider())
+        val baseUrl = httpBaseUrlFromWs(serverUrlProvider())
         if (baseUrl.isBlank() || current.mediaToken.isBlank()) {
             _state.update { it.copy(uploadError = "media_unavailable") }
             return
@@ -288,7 +287,7 @@ class ChatController(
 
     suspend fun searchGifs(query: String): List<GifSearchItem> {
         val current = _state.value
-        val baseUrl = MetroRoomConfig.httpBaseUrlFromWs(serverUrlProvider())
+        val baseUrl = httpBaseUrlFromWs(serverUrlProvider())
         if (baseUrl.isBlank() || current.mediaToken.isBlank() || !current.gifsEnabled) return emptyList()
         return runCatching {
             val trimmed = query.trim()
@@ -319,7 +318,7 @@ class ChatController(
 
     fun resolveMediaUrl(relativePath: String): String {
         val current = _state.value
-        val baseUrl = MetroRoomConfig.httpBaseUrlFromWs(serverUrlProvider())
+        val baseUrl = httpBaseUrlFromWs(serverUrlProvider())
         if (baseUrl.isBlank() || relativePath.isBlank() || current.mediaToken.isBlank()) return ""
         val path = if (relativePath.startsWith("/")) relativePath else "/$relativePath"
         return "$baseUrl$path?token=${current.mediaToken}"
@@ -369,9 +368,23 @@ class ChatController(
                 .substringBefore('#')
                 .substringBefore(':')
                 .lowercase()
-        return MetroRoomConfig.ALLOWED_GIF_HOSTS.any { allowed ->
+        return ALLOWED_GIF_HOSTS.any { allowed ->
             host == allowed || host.endsWith(".$allowed")
         }
+    }
+
+    private fun httpBaseUrlFromWs(wsUrl: String): String {
+        val trimmed = wsUrl.trim()
+        val withHttpScheme =
+            when {
+                trimmed.startsWith("wss://", ignoreCase = true) -> "https://" + trimmed.substring(6)
+                trimmed.startsWith("ws://", ignoreCase = true) -> "http://" + trimmed.substring(5)
+                else -> return ""
+            }
+        val withoutQuery = withHttpScheme.substringBefore('?').substringBefore('#')
+        val schemeEnd = withoutQuery.indexOf("://") + 3
+        val pathStart = withoutQuery.indexOf('/', startIndex = schemeEnd)
+        return if (pathStart >= 0) withoutQuery.substring(0, pathStart) else withoutQuery
     }
 
     private fun fromPayload(p: ChatMessagePayload): ChatMessage =
@@ -403,5 +416,6 @@ class ChatController(
         const val MAX_TEXT_CHARS = 500
         const val MAX_UPLOAD_BYTES = 10 * 1024 * 1024
         const val FLOATING_LIFETIME_MS = 2_800L
+        val ALLOWED_GIF_HOSTS = listOf("klipy.com", "giphy.com", "giphyusercontent.com")
     }
 }
