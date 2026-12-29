@@ -516,7 +516,7 @@ class Settings(
     var spatialStereoBalancePercent by preference(0)
     var skipDislikedSongs by preference(false)
     var metroRoomThemePreset by preference("default")
-    var ambientPlayerGlowEnabled by preference(true)
+    var ambientPlayerGlowEnabled by preference(false)
 
     init {
         SpatialAudioEffects.bindPersistence(

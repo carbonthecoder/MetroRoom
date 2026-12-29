@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,9 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,8 +36,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Lightweight, non-blocking boot splash played once per cold app launch (~750 ms).
- * Renders the Aux icon with a subtle cyan halo and wordmark before smoothly fading away.
+ * Minimal pure-OLED boot fade (~550 ms). No glow effects, no filler text.
  */
 @Composable
 fun AuxBootSplash(
@@ -48,16 +44,16 @@ fun AuxBootSplash(
     onFinished: () -> Unit = {},
 ) {
     var visible by rememberSaveable { mutableStateOf(true) }
-    val scale = remember { Animatable(0.88f) }
-    val glowAlpha = remember { Animatable(0f) }
+    val alpha = remember { Animatable(0f) }
+    val scale = remember { Animatable(0.95f) }
 
     LaunchedEffect(Unit) {
         if (!visible) return@LaunchedEffect
-        glowAlpha.animateTo(1f, tween(340, easing = FastOutSlowInEasing))
-        scale.animateTo(1f, tween(380, easing = FastOutSlowInEasing))
-        delay(220L)
+        alpha.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+        scale.animateTo(1f, tween(260, easing = FastOutSlowInEasing))
+        delay(180L)
         visible = false
-        delay(240L)
+        delay(220L)
         onFinished()
     }
 
@@ -67,51 +63,25 @@ fun AuxBootSplash(
         modifier = modifier.fillMaxSize(),
     ) {
         Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFF0B0E14)),
+            modifier = Modifier.fillMaxSize().background(Color.Black),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(220.dp)
-                        .alpha(glowAlpha.value * 0.36f)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(Color(0xFF22D3EE), Color(0xFF818CF8).copy(alpha = 0.25f), Color.Transparent),
-                            ),
-                        ),
-            )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier.scale(scale.value),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.scale(scale.value).alpha(alpha.value),
             ) {
                 Image(
                     painter = painterResource(Res.drawable.aux_icon),
                     contentDescription = "Aux",
-                    modifier =
-                        Modifier
-                            .size(84.dp)
-                            .clip(RoundedCornerShape(22.dp)),
+                    modifier = Modifier.size(68.dp).clip(RoundedCornerShape(16.dp)),
                 )
                 Text(
-                    text = "aux",
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
+                    text = "Aux",
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 20.sp,
-                    letterSpacing = 2.sp,
-                    color = Color(0xFFEDF2FA),
-                    modifier = Modifier.alpha(glowAlpha.value),
-                )
-                Text(
-                    text = "plugging in...",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = FontFamily.Monospace,
-                    color = Color(0xFF98A5C0),
-                    modifier = Modifier.alpha(glowAlpha.value * 0.85f),
+                    letterSpacing = (-0.4).sp,
+                    color = Color.White,
                 )
             }
         }

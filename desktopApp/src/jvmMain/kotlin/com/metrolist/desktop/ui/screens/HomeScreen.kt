@@ -386,222 +386,110 @@ private fun AuxDesktopHomeDashboard(
     showLiveRooms: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val heroCard: @Composable (Modifier) -> Unit = { cardModifier ->
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = colors.surfaceContainer,
-            modifier =
-                cardModifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, colors.outlineVariant, RoundedCornerShape(20.dp)),
+    Column(
+        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
+            Text(
+                text = "Listen",
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.6).sp,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                        .clickable(onClick = onShuffleAll),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text("Shuffle", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+
+        if (featuredSong != null) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.linearGradient(
-                                listOf(
-                                    colors.primary.copy(alpha = 0.14f),
-                                    colors.secondary.copy(alpha = 0.08f),
-                                    colors.surfaceContainer,
-                                ),
-                            ),
-                        ).padding(20.dp),
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                        .clickable { onPlayFeatured(featuredSong) },
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Box(
                         modifier =
                             Modifier
-                                .size(92.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(colors.surfaceContainerHighest),
+                                .size(64.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (featuredSong?.thumbnail != null) {
-                            AsyncImage(
-                                url = featuredSong.thumbnail,
-                                contentDescription = featuredSong.title,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        } else {
-                            Icon(
-                                MetrolistIcons.Outlined.MusicNote,
-                                contentDescription = null,
-                                tint = colors.primary,
-                                modifier = Modifier.size(36.dp),
+                        AsyncImage(
+                            url = featuredSong.thumbnail,
+                            contentDescription = featuredSong.title,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = if (isPlaying) "Now playing" else "Continue listening",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = featuredSong.title,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val artistLine = featuredSong.artists.joinToString { it.name }
+                        if (artistLine.isNotBlank()) {
+                            Text(
+                                text = artistLine,
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    Button(
+                        onClick = { onPlayFeatured(featuredSong) },
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp),
                     ) {
-                        Text(
-                            text = if (isPlaying) "// now playing" else "// jump back in",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp,
-                            color = colors.primary,
+                        Icon(
+                            if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
                         )
-                        Text(
-                            text = featuredSong?.title ?: "Ready when you are",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = featuredSong?.artists?.joinToString { it.name }?.takeIf { it.isNotBlank() }
-                                ?: "Pick a track below or shuffle the feed.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(
-                                onClick = { if (featuredSong != null) onPlayFeatured(featuredSong) else onShuffleAll() },
-                                shapes = ButtonDefaults.shapes(),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                            ) {
-                                Icon(
-                                    if (isPlaying) MetrolistIcons.Filled.Pause else MetrolistIcons.Filled.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (isPlaying) "Pause" else if (featuredSong != null) "Play" else "Shuffle")
-                            }
-                            if (featuredSong != null) {
-                                FilledTonalButton(
-                                    onClick = onShuffleAll,
-                                    shapes = ButtonDefaults.shapes(),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                ) {
-                                    Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Shuffle")
-                                }
-                            }
-                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isPlaying) "Pause" else "Play", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
-            }
-        }
-    }
-
-    val quickHub: @Composable (Modifier) -> Unit = { hubModifier ->
-        Column(
-            modifier = hubModifier,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DesktopQuickHubTile(
-                    icon = MetrolistIcons.Filled.Favorite,
-                    label = "Liked Songs",
-                    sublabel = "Favorites",
-                    onClick = onOpenLiked,
-                    modifier = Modifier.weight(1f),
-                )
-                DesktopQuickHubTile(
-                    icon = MetrolistIcons.Outlined.Download,
-                    label = "Downloads",
-                    sublabel = "Offline ready",
-                    onClick = onOpenDownloads,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                DesktopQuickHubTile(
-                    icon = MetrolistIcons.Outlined.LibraryMusic,
-                    label = "Playlists",
-                    sublabel = "Your library",
-                    onClick = onOpenLibrary,
-                    modifier = Modifier.weight(1f),
-                )
-                DesktopQuickHubTile(
-                    icon = MetrolistIcons.Outlined.Group,
-                    label = if (showLiveRooms) "Live Rooms" else "History",
-                    sublabel = if (showLiveRooms) "Listen & vote" else "Recently played",
-                    onClick = if (showLiveRooms) onOpenLiveRooms else { { DesktopNavigation.navigate(Screen.History) } },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-
-    BoxWithConstraints(modifier = modifier) {
-        if (maxWidth >= 780.dp) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                heroCard(Modifier.weight(1.45f))
-                quickHub(Modifier.weight(1f))
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                heroCard(Modifier.fillMaxWidth())
-                quickHub(Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-@Composable
-private fun DesktopQuickHubTile(
-    icon: ImageVector,
-    label: String,
-    sublabel: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = colors.surfaceContainerHigh,
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(14.dp))
-                .border(1.dp, colors.outlineVariant.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
-                .clickable(onClick = onClick),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = colors.primaryContainer.copy(alpha = 0.72f),
-                modifier = Modifier.size(34.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = sublabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
     }

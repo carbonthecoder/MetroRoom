@@ -13,7 +13,7 @@
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
-    <string name="home">Home</string>
+    <string name="home">Listen</string>
     <!-- Translators: Label for offline mode in content settings, dialogs and the Home top bar. -->
     <string name="offline_mode">Offline mode</string>
     <!-- Translators: Description of the offline mode setting while it is off. -->
@@ -52,7 +52,7 @@
 
     <!-- Home -->
     <!-- Translators: Home-screen destination that opens listening history. -->
-    <string name="history">Listening history</string>
+    <string name="history">Recent</string>
 
     <string name="recently_played">Recently played</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
@@ -99,13 +99,13 @@
 
     <!-- Search -->
     <!-- Translators: Imperative action label for search in the multiple app screens. -->
-    <string name="search">Search</string>
+    <string name="search">Discover</string>
     <!-- Translators: Imperative action label for library in the search. -->
     <string name="search_library">Search your library</string>
     <!-- Translators: Label for filter library in the multiple app screens. -->
-    <string name="filter_library">Library</string>
+    <string name="filter_library">Saved</string>
     <!-- Translators: Search filter chip for downloaded results. -->
-    <string name="filter_downloaded">Downloaded</string>
+    <string name="filter_downloaded">Offline</string>
     <!-- Translators: Label for filter all in the Home and browse screens. -->
     <string name="filter_all">All</string>
     <!-- Translators: Label for filter videos in the Home and browse screens. -->
@@ -121,7 +121,7 @@
 
     <!-- Playlist -->
     <!-- Translators: Label for liked songs in the multiple app screens. -->
-    <string name="liked_songs">Liked songs</string>
+    <string name="liked_songs">Favorites</string>
     <!-- Translators: Option or section label for downloaded songs in the settings. -->
     <string name="downloaded_songs">Downloaded songs</string>
 
@@ -1884,7 +1884,7 @@
     <string name="no_profiles">No equalizer profiles</string>
     <!-- Translators: Button in the equalizer dialog that opens the profile import options. -->
     <string name="import_profile">Import profile</string>
-    <string name="edit_in_metroeq">Edit in SoundLab EQ</string>
+    <string name="edit_in_metroeq">Open Equalizer</string>
     <!-- Translators: Button in the equalizer dialog that opens Android's built-in equalizer. -->
     <string name="system_equalizer">System equalizer</string>
     <!-- Translators: Import option that searches the AutoEQ headphone database. AutoEQ is a project name. -->
@@ -3188,7 +3188,7 @@
     <!-- Translators: Supporting label for picker subtitle in the account menu. -->
     <string name="account_picker_subtitle">This Google account has multiple channels. Pick the one you want to use.</string>
     <!-- Translators: Title of the listening Statistics screen. -->
-    <string name="statistics">Statistics</string>
+    <string name="statistics">Insights</string>
     <!-- Translators: Imperative action label for save changes in the sign-in flow and app-wide dialogs. -->
     <string name="save_changes">Save changes</string>
 
@@ -3681,7 +3681,7 @@
 
     <!-- Listen Together -->
     <!-- Translators: Label for listen together in the multiple app screens. -->
-    <string name="listen_together">Live Rooms</string>
+    <string name="listen_together">Rooms</string>
     <!-- Translators: Label for server URL in the Listen Together. -->
     <string name="listen_together_server_url">Server URL</string>
     <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
@@ -4553,7 +4553,7 @@
 
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
-    <string name="desktop_navigation_together" translatable="false">Together</string>
+    <string name="desktop_navigation_together" translatable="false">Rooms</string>
     <!-- Translators: Imperative action label for toggle sidebar; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for done editing; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for edit sidebar in the desktop app. -->
@@ -5689,7 +5689,7 @@
     <string name="import_error_playlist_tracks_unavailable">Could not load the playlist's tracks from %1$s. Export the playlist and paste the track list.</string>
     <string name="import_error_album_tracks_unavailable">Could not load the album's tracks from %1$s. Export the album and paste the track list.</string>
 <string name="audio_boost">Preamp</string>
-<string name="equalizer_usage_warning">The Aux team assumes no responsibility for your use of SoundLab EQ.</string>
+<string name="equalizer_usage_warning">Use the equalizer at comfortable volume levels.</string>
 <string name="playlist_cover_updated">Playlist cover updated</string>
 <string name="login">Login</string>
 <string name="app_version">App version</string>
@@ -5740,7 +5740,7 @@
 <string name="metroeq_custom_profile">Custom profile</string>
 <string name="metroeq_peak_reduction">Peak protection: %1$s dB</string>
 <string name="metroeq_preset_vocal">Vocals</string>
-<string name="metroeq">SoundLab EQ</string>
+<string name="metroeq">Equalizer</string>
 <string name="metroeq_preset_rock">Rock</string>
 <string name="metroeq_save_as">Save as</string>
 <string name="metroeq_preset_bass">Bass boost</string>

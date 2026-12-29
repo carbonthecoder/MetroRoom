@@ -367,28 +367,50 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
             )
         }
 
-        DesktopNavigationScaffold(
-            adaptiveLayout = adaptiveLayout,
-            colorScheme = colorScheme,
-            onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-        ) {
-            Column(Modifier.fillMaxSize()) {
-                AuxDesktopUpdateBanner(
-                    colorScheme = colorScheme,
-                    modifier = Modifier.padding(horizontal = if (isNavigationRail) 12.dp else 16.dp, vertical = 6.dp),
-                )
-                MainLayoutContent(
-                    // The rail already spaces its items from the content.
-                    startPadding = if (isNavigationRail) 0.dp else MainContentPadding,
-                    layoutState = layoutState,
-                    colorScheme = colorScheme,
-                    route = route,
-                    libraryGridState = libraryGridState,
-                    onLibraryScrollStateChange = { activeLibraryGridState = it },
-                )
-
-                AddToPlaylistDialog()
+        if (isNavigationRail) {
+            AuxDesktopShell(
+                route = route,
+                onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    AuxDesktopUpdateBanner(
+                        colorScheme = colorScheme,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                    MainLayoutContent(
+                        startPadding = 0.dp,
+                        layoutState = layoutState,
+                        colorScheme = colorScheme,
+                        route = route,
+                        libraryGridState = libraryGridState,
+                        onLibraryScrollStateChange = { activeLibraryGridState = it },
+                    )
+                    AddToPlaylistDialog()
+                }
+            }
+        } else {
+            DesktopNavigationScaffold(
+                adaptiveLayout = adaptiveLayout,
+                colorScheme = colorScheme,
+                onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    AuxDesktopUpdateBanner(
+                        colorScheme = colorScheme,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                    MainLayoutContent(
+                        startPadding = MainContentPadding,
+                        layoutState = layoutState,
+                        colorScheme = colorScheme,
+                        route = route,
+                        libraryGridState = libraryGridState,
+                        onLibraryScrollStateChange = { activeLibraryGridState = it },
+                    )
+                    AddToPlaylistDialog()
+                }
             }
         }
 
@@ -512,8 +534,7 @@ private fun ColumnScope.MainLayoutContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(colorScheme.surfaceContainer)
-                        .padding(start = startPadding, end = MainContentPadding, bottom = MainContentPadding),
+                        .background(colorScheme.background),
             ) {
                 StandardContentSurface(
                     route = route,
@@ -637,8 +658,8 @@ private fun StandardContentSurface(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = colorScheme.surface,
+        shape = RoundedCornerShape(0.dp),
+        color = colorScheme.background,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AppContentHost(

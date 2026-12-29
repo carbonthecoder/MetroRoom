@@ -371,7 +371,7 @@ android {
         applicationId = "dev.aux.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 164
+        versionCode = 165
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

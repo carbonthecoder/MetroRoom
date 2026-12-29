@@ -45,50 +45,50 @@ object MetroRoomThemes {
         listOf(
             MetroRoomThemePreset(
                 id = "default",
-                label = "Midnight Cyan",
-                primary = Color(0xFF22D3EE),
-                secondary = Color(0xFF818CF8),
-                glowStart = Color(0xFF22D3EE),
-                glowEnd = Color(0xFF6366F1),
+                label = "OLED White",
+                primary = Color(0xFFFFFFFF),
+                secondary = Color(0xFFD4D4D8),
+                glowStart = Color(0xFFFFFFFF),
+                glowEnd = Color(0xFF52525B),
             ),
             MetroRoomThemePreset(
-                id = "violet_room",
-                label = "Violet Room",
-                primary = Color(0xFFA78BFA),
-                secondary = Color(0xFFF472B6),
-                glowStart = Color(0xFF8B5CF6),
-                glowEnd = Color(0xFFEC4899),
+                id = "graphite",
+                label = "Graphite",
+                primary = Color(0xFFE4E4E7),
+                secondary = Color(0xFFA1A1AA),
+                glowStart = Color(0xFFD4D4D8),
+                glowEnd = Color(0xFF3F3F46),
             ),
             MetroRoomThemePreset(
-                id = "emerald_pulse",
-                label = "Emerald Pulse",
-                primary = Color(0xFF34D399),
-                secondary = Color(0xFF22D3EE),
-                glowStart = Color(0xFF10B981),
-                glowEnd = Color(0xFF06B6D4),
+                id = "rose",
+                label = "Rose",
+                primary = Color(0xFFFA243C),
+                secondary = Color(0xFFFF6482),
+                glowStart = Color(0xFFFA243C),
+                glowEnd = Color(0xFF7F1D1D),
             ),
             MetroRoomThemePreset(
-                id = "crimson_studio",
-                label = "Crimson Studio",
-                primary = Color(0xFFFB7185),
-                secondary = Color(0xFFF59E0B),
-                glowStart = Color(0xFFE11D48),
-                glowEnd = Color(0xFFF97316),
+                id = "emerald",
+                label = "Emerald",
+                primary = Color(0xFF1DB954),
+                secondary = Color(0xFF4ADE80),
+                glowStart = Color(0xFF1DB954),
+                glowEnd = Color(0xFF14532D),
             ),
             MetroRoomThemePreset(
-                id = "sunset_gold",
-                label = "Sunset Gold",
-                primary = Color(0xFFFBBF24),
-                secondary = Color(0xFFF43F5E),
-                glowStart = Color(0xFFF59E0B),
-                glowEnd = Color(0xFFE11D48),
+                id = "warm_sand",
+                label = "Warm Sand",
+                primary = Color(0xFFD6B28E),
+                secondary = Color(0xFFA8A29E),
+                glowStart = Color(0xFFD6B28E),
+                glowEnd = Color(0xFF57534E),
             ),
         )
 
     var selectedPresetId by mutableStateOf("default")
         private set
 
-    var ambientGlowEnabled by mutableStateOf(true)
+    var ambientGlowEnabled by mutableStateOf(false)
         private set
 
     val active: MetroRoomThemePreset
@@ -106,17 +106,31 @@ object MetroRoomThemes {
         scheme: ColorScheme,
         preset: MetroRoomThemePreset = active,
     ): ColorScheme =
-        scheme.copy(
-            primary = preset.primary,
-            onPrimary = Color(0xFF041016),
-            primaryContainer = preset.primary.copy(alpha = 0.24f),
-            onPrimaryContainer = preset.primary.copy(alpha = 0.95f),
-            secondary = preset.secondary,
-            onSecondary = Color(0xFF140B26),
-            secondaryContainer = preset.secondary.copy(alpha = 0.22f),
-            onSecondaryContainer = preset.secondary.copy(alpha = 0.95f),
-            tertiary = preset.glowEnd,
-        )
+        if (preset.id == "default" || preset.id == "graphite") {
+            scheme.copy(
+                primary = preset.primary,
+                onPrimary = Color(0xFF000000),
+                primaryContainer = Color(0xFF232327),
+                onPrimaryContainer = Color(0xFFFAFAFA),
+                secondary = preset.secondary,
+                onSecondary = Color(0xFF09090B),
+                secondaryContainer = Color(0xFF1C1C1F),
+                onSecondaryContainer = Color(0xFFE4E4E7),
+                tertiary = Color(0xFFA1A1AA),
+            )
+        } else {
+            scheme.copy(
+                primary = preset.primary,
+                onPrimary = Color(0xFF000000),
+                primaryContainer = preset.primary.copy(alpha = 0.20f),
+                onPrimaryContainer = preset.primary,
+                secondary = preset.secondary,
+                onSecondary = Color(0xFF000000),
+                secondaryContainer = preset.secondary.copy(alpha = 0.16f),
+                onSecondaryContainer = preset.secondary,
+                tertiary = preset.secondary,
+            )
+        }
 }
 
 /**

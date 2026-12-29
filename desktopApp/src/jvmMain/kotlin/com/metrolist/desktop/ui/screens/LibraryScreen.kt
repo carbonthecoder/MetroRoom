@@ -235,25 +235,6 @@ fun LibraryScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            AuxLibraryCategoryStrip(
-                selectedFilter = selectedFilter,
-                colorScheme = colorScheme,
-                onSelectFilter = { next ->
-                    selectedFilter = next
-                    Settings.shared.libraryFilter =
-                        when (next) {
-                            null -> LibraryFilterType.ALL
-                            LibraryFilter.TRACKS -> LibraryFilterType.TRACKS
-                            LibraryFilter.PLAYLISTS -> LibraryFilterType.PLAYLISTS
-                            LibraryFilter.ARTISTS -> LibraryFilterType.ARTISTS
-                            LibraryFilter.ALBUMS -> LibraryFilterType.ALBUMS
-                            LibraryFilter.PODCASTS -> LibraryFilterType.PODCASTS
-                            LibraryFilter.DOWNLOADED -> LibraryFilterType.DOWNLOADED
-                            LibraryFilter.LIKED -> LibraryFilterType.LIKED
-                        }
-                },
-                onOpenHistory = { DesktopNavigation.navigate(Screen.History) },
-            )
             LibraryContent(
                 presentation = LibraryContentState.presentation,
                 text = libraryContentText(),

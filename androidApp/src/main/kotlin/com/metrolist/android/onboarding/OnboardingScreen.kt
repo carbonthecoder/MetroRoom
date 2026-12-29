@@ -89,10 +89,6 @@ internal fun OnboardingScreen(
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
                 add(OnboardingPage.NOTIFICATIONS)
-                add(OnboardingPage.LOOK_AND_VIBE)
-                add(OnboardingPage.PLAYBACK)
-                add(OnboardingPage.LANGUAGE_LYRICS)
-                if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.FINISH)
             }
         }
@@ -187,7 +183,7 @@ internal fun OnboardingScreen(
             primaryLabel =
                 when (page) {
                     OnboardingPage.WELCOME -> {
-                        "Let's go"
+                        "Continue"
                     }
 
                     OnboardingPage.MIGRATION -> {
@@ -199,7 +195,7 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.NOTIFICATIONS -> {
-                        "Turn on notifications"
+                        "Enable"
                     }
 
                     OnboardingPage.LOOK_AND_VIBE, OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
@@ -207,7 +203,7 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.CRASH_REPORTS -> {
-                        "Sure, send them"
+                        "Enable"
                     }
 
                     OnboardingPage.FINISH -> {
@@ -229,11 +225,11 @@ internal fun OnboardingScreen(
                     }
 
                     OnboardingPage.CRASH_REPORTS -> {
-                        "Nope"
+                        "Not now"
                     }
 
                     OnboardingPage.NOTIFICATIONS -> {
-                        "Skip"
+                        "Not now"
                     }
 
                     OnboardingPage.LOOK_AND_VIBE, OnboardingPage.LANGUAGE_LYRICS, OnboardingPage.PLAYBACK -> {
@@ -392,29 +388,29 @@ internal fun OnboardingScreen(
 @Composable
 private fun OnboardingPage.title(): String =
     when (this) {
-        OnboardingPage.WELCOME -> "Okay, let's plug in."
+        OnboardingPage.WELCOME -> "Aux"
         OnboardingPage.MIGRATION -> stringResource(Res.string.onboarding_migration_title)
         OnboardingPage.MIGRATION_COMPLETE -> stringResource(Res.string.onboarding_migration_complete_title)
-        OnboardingPage.NOTIFICATIONS -> "Can I tap you on the shoulder?"
-        OnboardingPage.LOOK_AND_VIBE -> "Pick your vibe"
-        OnboardingPage.PLAYBACK -> "How should it sound?"
-        OnboardingPage.LANGUAGE_LYRICS -> "Words & regions"
-        OnboardingPage.CRASH_REPORTS -> "Send crash dumps?"
-        OnboardingPage.FINISH -> "Pick your doorway"
+        OnboardingPage.NOTIFICATIONS -> "Notifications"
+        OnboardingPage.LOOK_AND_VIBE -> "Appearance"
+        OnboardingPage.PLAYBACK -> "Playback"
+        OnboardingPage.LANGUAGE_LYRICS -> "Language & Lyrics"
+        OnboardingPage.CRASH_REPORTS -> "Crash Reports"
+        OnboardingPage.FINISH -> "Get started"
     }
 
 @Composable
 private fun OnboardingPage.description(): String =
     when (this) {
-        OnboardingPage.WELCOME -> "A music app that doesn't hold your queue hostage or charge you rent. Streams, local files, live rooms with friends — just hit play."
+        OnboardingPage.WELCOME -> "Stream music without ads."
         OnboardingPage.MIGRATION -> stringResource(Res.string.onboarding_migration_description)
         OnboardingPage.MIGRATION_COMPLETE -> stringResource(Res.string.onboarding_migration_complete_description)
-        OnboardingPage.NOTIFICATIONS -> "Only for stuff you'll actually care about — lockscreen controls, download progress, room invites, and new Aux builds."
-        OnboardingPage.LOOK_AND_VIBE -> "Simple Music UI keeps it clean. Switch colors whenever you get bored, no judgment."
-        OnboardingPage.PLAYBACK -> "Quick playback tweaks before the first song drops."
-        OnboardingPage.LANGUAGE_LYRICS -> "App language, lyrics translation, and romanization."
-        OnboardingPage.CRASH_REPORTS -> "Strictly opt-in. Just stack traces so bugs die faster — never your listening history."
-        OnboardingPage.FINISH -> "Sign in, pull your playlists over, or just jump in as a guest."
+        OnboardingPage.NOTIFICATIONS -> "Allow alerts for playback, downloads, room invites, and updates."
+        OnboardingPage.LOOK_AND_VIBE -> "Choose your player layout and accent."
+        OnboardingPage.PLAYBACK -> "Adjust playback defaults."
+        OnboardingPage.LANGUAGE_LYRICS -> "Choose app language and lyrics options."
+        OnboardingPage.CRASH_REPORTS -> "Optional anonymous crash diagnostics."
+        OnboardingPage.FINISH -> "Sign in, import your playlists, or listen as a guest."
     }
 
 @Composable

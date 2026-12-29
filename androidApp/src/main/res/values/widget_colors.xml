@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Aux crisp light scheme for home screen widgets -->
-    <color name="widget_surface">#F1F5FA</color>
-    <color name="widget_surface_highest">#E2E9F3</color>
-    <color name="widget_on_surface">#0F172A</color>
-    <color name="widget_on_surface_variant">#475569</color>
-    <color name="widget_primary">#0891B2</color>
+    <!-- Aux crisp light monochrome scheme for home screen widgets -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_surface_highest">#F4F4F5</color>
+    <color name="widget_on_surface">#09090B</color>
+    <color name="widget_on_surface_variant">#71717A</color>
+    <color name="widget_primary">#09090B</color>
     <color name="widget_on_primary">#FFFFFF</color>
-    <color name="widget_primary_container">#CFFAFE</color>
-    <color name="widget_on_primary_container">#083344</color>
-    <color name="widget_secondary_container">#E0E7FF</color>
-    <color name="widget_on_secondary_container">#1E1B4B</color>
-    <color name="widget_tertiary">#6366F1</color>
+    <color name="widget_primary_container">#E4E4E7</color>
+    <color name="widget_on_primary_container">#09090B</color>
+    <color name="widget_secondary_container">#F4F4F5</color>
+    <color name="widget_on_secondary_container">#18181B</color>
+    <color name="widget_tertiary">#52525B</color>
     <color name="widget_on_tertiary">#FFFFFF</color>
-    <color name="widget_tertiary_container">#E0E7FF</color>
-    <color name="widget_on_tertiary_container">#1E1B4B</color>
+    <color name="widget_tertiary_container">#E4E4E7</color>
+    <color name="widget_on_tertiary_container">#09090B</color>
 </resources>

@@ -136,8 +136,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
             custom(
                 id = "auxThemePresets",
-                title = "Aux Theme Preset",
-                description = "Switch neon accent and glow palette across the entire app",
+                title = "Accent",
+                description = "Color accent used across buttons and active states",
             ) {
                 MetroRoomThemePresetStrip(
                     onSelect = { preset -> settings.metroRoomThemePreset = preset.id },
@@ -145,8 +145,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             }
             switch(
                 id = "auxAmbientGlow",
-                title = "Ambient Glow",
-                description = "Soft glowing gradient behind Live Rooms and player cards",
+                title = "Card tint",
+                description = "Subtle accent wash behind active room cards",
                 checked = settings.ambientPlayerGlowEnabled,
             ) {
                 settings.ambientPlayerGlowEnabled = it
@@ -158,8 +158,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     settings.sliderStyle == SliderStyle.SLIM
             switch(
                 id = "auxSimpleMusicUi",
-                title = "Simple Music UI",
-                description = "Clean, uncluttered layout with blurred artwork background and slim progress bar",
+                title = "Minimal player",
+                description = "Blurred cover background and slim seek bar",
                 checked = simpleUiActive,
             ) { enabled ->
                 if (enabled) {

@@ -45,58 +45,58 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF22D3EE)
+val DefaultThemeColor = Color(0xFFFFFFFF)
 
-/** Signature snappier spring physics for buttons, sheets, and transitions across MetroRoom. */
+/** Calm, crisp spring physics tuned for flat minimal UI interactions without bouncy jelly. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun metroRoomMotionScheme(): MotionScheme =
     object : MotionScheme {
         override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> =
-            spring(dampingRatio = 0.72f, stiffness = 480f)
+            spring(dampingRatio = 0.92f, stiffness = 540f)
 
         override fun <T> fastSpatialSpec(): FiniteAnimationSpec<T> =
-            spring(dampingRatio = 0.68f, stiffness = 920f)
+            spring(dampingRatio = 0.90f, stiffness = 900f)
 
         override fun <T> slowSpatialSpec(): FiniteAnimationSpec<T> =
-            spring(dampingRatio = 0.78f, stiffness = 280f)
+            spring(dampingRatio = 0.94f, stiffness = 340f)
 
         override fun <T> defaultEffectsSpec(): FiniteAnimationSpec<T> =
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1200f)
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 1400f)
 
         override fun <T> fastEffectsSpec(): FiniteAnimationSpec<T> =
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 2400f)
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 2600f)
 
         override fun <T> slowEffectsSpec(): FiniteAnimationSpec<T> =
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 650f)
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f)
     }
 
-/** Cohesive deep slate-obsidian surfaces + crisp cyan & indigo accents matching the Aux icon. */
+/** Pure OLED black + crisp white monochrome theme (neutral dark zinc hierarchy, hairline dividers). */
 fun ColorScheme.obsidianNeon(): ColorScheme =
     copy(
-        primary = Color(0xFF22D3EE),
-        onPrimary = Color(0xFF041319),
-        primaryContainer = Color(0xFF0D3542),
-        onPrimaryContainer = Color(0xFFB7F3FF),
-        secondary = Color(0xFF818CF8),
-        onSecondary = Color(0xFF0F1435),
-        secondaryContainer = Color(0xFF1F274D),
-        onSecondaryContainer = Color(0xFFDDE2FF),
-        tertiary = Color(0xFF38BDF8),
-        background = Color(0xFF0B0E14),
-        onBackground = Color(0xFFEDF2FA),
-        surface = Color(0xFF0B0E14),
-        onSurface = Color(0xFFEDF2FA),
-        surfaceDim = Color(0xFF080A0F),
-        surfaceBright = Color(0xFF222A3D),
-        surfaceContainerLowest = Color(0xFF07090E),
-        surfaceContainerLow = Color(0xFF101520),
-        surfaceContainer = Color(0xFF141B29),
-        surfaceContainerHigh = Color(0xFF1A2234),
-        surfaceContainerHighest = Color(0xFF222C42),
-        surfaceVariant = Color(0xFF1C2436),
-        onSurfaceVariant = Color(0xFF98A5C0),
-        outline = Color(0xFF34405B),
-        outlineVariant = Color(0xFF222B40),
+        primary = Color(0xFFFFFFFF),
+        onPrimary = Color(0xFF000000),
+        primaryContainer = Color(0xFF232327),
+        onPrimaryContainer = Color(0xFFFFFFFF),
+        secondary = Color(0xFFD4D4D8),
+        onSecondary = Color(0xFF09090B),
+        secondaryContainer = Color(0xFF1C1C1F),
+        onSecondaryContainer = Color(0xFFE4E4E7),
+        tertiary = Color(0xFFA1A1AA),
+        background = Color(0xFF000000),
+        onBackground = Color(0xFFFAFAFA),
+        surface = Color(0xFF000000),
+        onSurface = Color(0xFFFAFAFA),
+        surfaceDim = Color(0xFF000000),
+        surfaceBright = Color(0xFF27272A),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF09090B),
+        surfaceContainer = Color(0xFF111113),
+        surfaceContainerHigh = Color(0xFF18181B),
+        surfaceContainerHighest = Color(0xFF232327),
+        surfaceVariant = Color(0xFF18181B),
+        onSurfaceVariant = Color(0xFFA1A1AA),
+        outline = Color(0xFF3F3F46),
+        outlineVariant = Color(0xFF1F1F23),
     )
 
 /** Not static: only the player reads it, and a static local would recompose the whole app on each track change. */

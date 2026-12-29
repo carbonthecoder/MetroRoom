@@ -313,18 +313,18 @@ fun ListenTogetherChatPanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!currentTrackId.isNullOrBlank()) {
-                // 1. SKIP VOTE (amber/cyan toggle with undo).
+                // 1. Skip vote (clean monochrome toggle with undo).
                 Surface(
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(8.dp),
                     color =
                         if (hasVotedSkip) {
-                            Color(0xFF92400E).copy(alpha = 0.85f)
+                            MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.secondaryContainer
+                            MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                     modifier =
                         Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable(enabled = !inputBlocked) {
                                 chatController.sendText(
                                     text =
@@ -337,37 +337,32 @@ fun ListenTogetherChatPanel(
                             },
                 ) {
                     Text(
-                        text =
-                            if (hasVotedSkip) {
-                                "⏭ Voted Skip $skipVoteCount/$skipVotesNeeded"
-                            } else {
-                                "⏭ Skip $skipVoteCount/$skipVotesNeeded"
-                            },
+                        text = if (hasVotedSkip) "Skip $skipVoteCount/$skipVotesNeeded (undo)" else "Skip $skipVoteCount/$skipVotesNeeded",
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (hasVotedSkip) Color(0xFFFEF3C7) else MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        fontWeight = FontWeight.Medium,
+                        color = if (hasVotedSkip) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                     )
                 }
 
-                // 2. APPROVAL VOTE (distinct Approve / Deny pill + status).
+                // 2. Approval vote (flat Approve / Reject toggle).
                 Surface(
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(8.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 3.dp),
+                        modifier = Modifier.padding(3.dp),
                     ) {
                         val approveSelected = approvalChoice == RoomPowerUps.ApprovalChoice.APPROVE
                         val denySelected = approvalChoice == RoomPowerUps.ApprovalChoice.DENY
                         Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (approveSelected) Color(0xFF065F46) else Color.Transparent,
+                            shape = RoundedCornerShape(6.dp),
+                            color = if (approveSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                             modifier =
                                 Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .clip(RoundedCornerShape(6.dp))
                                     .clickable(enabled = !inputBlocked) {
                                         chatController.sendText(
                                             text =
@@ -380,19 +375,19 @@ fun ListenTogetherChatPanel(
                                     },
                         ) {
                             Text(
-                                text = "👍 $approveCount",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (approveSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (approveSelected) Color(0xFFD1FAE5) else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                text = "Approve $approveCount",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (approveSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (approveSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (denySelected) Color(0xFF9F1239) else Color.Transparent,
+                            shape = RoundedCornerShape(6.dp),
+                            color = if (denySelected) Color(0xFF3F1D23) else Color.Transparent,
                             modifier =
                                 Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .clip(RoundedCornerShape(6.dp))
                                     .clickable(enabled = !inputBlocked) {
                                         chatController.sendText(
                                             text =
@@ -405,11 +400,11 @@ fun ListenTogetherChatPanel(
                                     },
                         ) {
                             Text(
-                                text = "👎 $denyCount",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (denySelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (denySelected) Color(0xFFFFE4E6) else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                text = "Reject $denyCount",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (denySelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (denySelected) Color(0xFFFCA5A5) else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             )
                         }
                     }
