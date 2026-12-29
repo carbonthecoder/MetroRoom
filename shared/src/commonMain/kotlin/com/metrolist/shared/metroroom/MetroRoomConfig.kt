@@ -19,7 +19,7 @@ object MetroRoomConfig {
     const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/$GITHUB_REPO/releases/tags/nightly"
 
     /**
-     * Derives the HTTP(S) base URL (for /media/* and /api/gifs/*) from a Listen Together WebSocket URL.
+     * Derives the HTTP(S) base URL (for media upload and GIF search endpoints) from a Listen Together WebSocket URL.
      */
     fun httpBaseUrlFromWs(wsUrl: String): String {
         val trimmed = wsUrl.trim()
