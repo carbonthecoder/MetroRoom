@@ -676,16 +676,9 @@ private fun AuxLibraryCategoryStrip(
 ) {
     val collections =
         listOf(
-            Triple("All", null, MetrolistIcons.Outlined.LibraryMusic),
             Triple("Playlists", LibraryFilter.PLAYLISTS, MetrolistIcons.AutoMirrored.Outlined.QueueMusic),
             Triple("Liked Songs", LibraryFilter.LIKED, MetrolistIcons.Filled.Favorite),
             Triple("Downloads", LibraryFilter.DOWNLOADED, MetrolistIcons.Outlined.Download),
-        )
-    val browseMore =
-        listOf(
-            Triple("Albums", LibraryFilter.ALBUMS, MetrolistIcons.Outlined.Album),
-            Triple("Artists", LibraryFilter.ARTISTS, MetrolistIcons.Outlined.Person),
-            Triple("Podcasts", LibraryFilter.PODCASTS, MetrolistIcons.Outlined.Podcasts),
         )
     Row(
         modifier =
@@ -697,7 +690,7 @@ private fun AuxLibraryCategoryStrip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "COLLECTIONS",
+            text = "QUICK ACCESS",
             fontFamily = FontFamily.Monospace,
             style = MaterialTheme.typography.labelSmall,
             color = colorScheme.onSurfaceVariant,
@@ -709,24 +702,7 @@ private fun AuxLibraryCategoryStrip(
                 icon = icon,
                 selected = selectedFilter == filter,
                 colorScheme = colorScheme,
-                onClick = { onSelectFilter(filter) },
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = "BROWSE",
-            fontFamily = FontFamily.Monospace,
-            style = MaterialTheme.typography.labelSmall,
-            color = colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(end = 2.dp),
-        )
-        browseMore.forEach { (label, filter, icon) ->
-            AuxLibraryPill(
-                label = label,
-                icon = icon,
-                selected = selectedFilter == filter,
-                colorScheme = colorScheme,
-                onClick = { onSelectFilter(filter) },
+                onClick = { onSelectFilter(if (selectedFilter == filter) null else filter) },
             )
         }
         AuxLibraryPill(

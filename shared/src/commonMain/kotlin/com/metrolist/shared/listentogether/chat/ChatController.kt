@@ -102,7 +102,11 @@ class ChatController(
                 } else {
                     (current.messages + message).takeLast(MAX_LOCAL_MESSAGES)
                 }
-            val addUnread = !exists && !current.chatVisible && !message.isSystem
+            val addUnread =
+                !exists &&
+                    !current.chatVisible &&
+                    !message.isSystem &&
+                    !RoomPowerUps.isControlMessage(message)
             current.copy(
                 messages = updated,
                 unreadCount = if (addUnread) current.unreadCount + 1 else current.unreadCount,

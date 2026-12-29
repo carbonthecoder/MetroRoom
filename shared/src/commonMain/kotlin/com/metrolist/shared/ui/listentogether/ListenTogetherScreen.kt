@@ -1842,6 +1842,27 @@ private fun ListenTogetherRoomScreen(
                 }
             }
 
+            // Hoisted out of ListenTogetherChatPanel so majority Skip Vote fires from the Room tab too (and only once).
+            if (chatState.chatSupported && isHost) {
+                val activeTrackId = roomState.currentTrack?.id
+                val hostDerived =
+                    remember(chatState.messages, activeTrackId, users.size) {
+                        com.metrolist.shared.listentogether.chat.RoomPowerUps
+                            .derive(chatState.messages, activeTrackId, users.size)
+                    }
+                var hostSkippedTrackId by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(activeTrackId, hostDerived.voteSkipUserIds.size, hostDerived.votesNeeded) {
+                    val tid = activeTrackId.orEmpty()
+                    if (tid.isNotBlank() &&
+                        hostDerived.voteSkipUserIds.size >= hostDerived.votesNeeded &&
+                        hostSkippedTrackId != tid
+                    ) {
+                        hostSkippedTrackId = tid
+                        manager.skipNextAsHost()
+                    }
+                }
+            }
+
             if (twoPane) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     AdaptivePanes(
@@ -1876,7 +1897,7 @@ private fun ListenTogetherRoomScreen(
                                         currentTrackPositionMs = manager.currentPlaybackPositionMs(),
                                         bottomInset = bottomInset,
                                         memberCount = users.size,
-                                        onVoteSkipPassed = manager::skipNextAsHost,
+                                        onVoteSkipPassed = {},
                                         modifier = Modifier.weight(1f),
                                     )
                                 } else {
@@ -1919,7 +1940,7 @@ private fun ListenTogetherRoomScreen(
                                 currentTrackPositionMs = manager.currentPlaybackPositionMs(),
                                 bottomInset = bottomInset,
                                 memberCount = users.size,
-                                onVoteSkipPassed = manager::skipNextAsHost,
+                                onVoteSkipPassed = {},
                                 modifier = Modifier.weight(1f),
                             )
                         } else {
