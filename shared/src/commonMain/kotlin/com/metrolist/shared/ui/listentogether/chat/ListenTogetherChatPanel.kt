@@ -532,7 +532,7 @@ fun ListenTogetherChatPanel(
                     modifier = Modifier.size(36.dp),
                 ) {
                     Icon(
-                        MetrolistIcons.AutoMirrored.Outlined.ArrowForward,
+                        MetrolistIcons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = stringResource(Res.string.metroroom_chat_send),
                     )
                 }
